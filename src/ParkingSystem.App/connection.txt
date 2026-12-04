@@ -1,0 +1,9 @@
+# نص الاتصال بقاعدة البيانات (السطر الأول الذي لا يبدأ بـ # هو المستخدم)
+#
+# الافتراضي: SQL Server LocalDB (يأتي مع Visual Studio)
+# لاستخدام SQL Server Express بدّل السطر بـ:
+#   Server=.\SQLEXPRESS;Database=ParkingDB;Trusted_Connection=True;TrustServerCertificate=True
+# لعدة أجهزة على نفس الشبكة استخدم اسم السيرفر الذي عليه SQL Server، مثل:
+#   Server=SERVER-PC\SQLEXPRESS;Database=ParkingDB;User Id=parking;Password=****;TrustServerCertificate=True
+#
+Server=(localdb)\MSSQLLocalDB;Database=ParkingDB;Trusted_Connection=True;TrustServerCertificate=True;Connect Timeout=60
