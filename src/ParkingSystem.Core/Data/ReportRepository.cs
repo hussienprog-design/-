@@ -128,15 +128,46 @@ namespace ParkingSystem.Core.Data
     {
         public const string BackupSql = "BACKUP DATABASE @db TO DISK = @path WITH INIT, NAME = N'ParkingSystem Backup'";
 
-        /// <summary>ينشئ ملف نسخة احتياطية في المجلد المحدد ويرجع مسار الملف.</summary>
+        public const string DefaultBackupFolderSql = "SELECT CAST(SERVERPROPERTY('InstanceDefaultBackupPath') AS NVARCHAR(4000))";
+
+        /// <summary>
+        /// مجلد النسخ الافتراضي لـ SQL Server. خدمة SQL Server تملك صلاحية الكتابة فيه دائمًا،
+        /// بعكس مجلدات المستخدم مثل "المستندات".
+        /// </summary>
+        public string GetDefaultBackupFolder()
+        {
+            object value = Db.Scalar(DefaultBackupFolderSql);
+            return value == null ? "" : value.ToString();
+        }
+
+        /// <summary>
+        /// ينشئ ملف نسخة احتياطية ويرجع مسار الملف.
+        /// إذا لم يُحدد مجلد، تُحفظ في مجلد النسخ الافتراضي لـ SQL Server.
+        /// </summary>
         public string Backup(string folder)
         {
+            if (string.IsNullOrWhiteSpace(folder)) folder = GetDefaultBackupFolder();
             if (string.IsNullOrWhiteSpace(folder)) throw new ArgumentException("اختر مجلد النسخ الاحتياطي أولًا.");
-            Directory.CreateDirectory(folder);
+
+            try { Directory.CreateDirectory(folder); }
+            catch { /* قد يكون المجلد على جهاز السيرفر، وSQL Server هو من يكتب فيه */ }
 
             string dbName = new SqlConnectionStringBuilder(Db.ConnectionString).InitialCatalog;
             string path = Path.Combine(folder, dbName + "_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".bak");
-            Db.Execute(BackupSql, Db.P("@db", dbName), Db.P("@path", path));
+            try
+            {
+                Db.Execute(BackupSql, Db.P("@db", dbName), Db.P("@path", path));
+            }
+            catch (SqlException ex)
+            {
+                // 3201 = لا يمكن فتح الملف: غالبًا خدمة SQL Server لا تملك صلاحية الكتابة على المجلد
+                if (ex.Number == 3201)
+                    throw new InvalidOperationException(
+                        "خدمة SQL Server لا تستطيع الكتابة في هذا المجلد.\n" +
+                        "اترك خانة المجلد فارغة لاستخدام المجلد الافتراضي، أو اختر مجلدًا مثل C:\\ParkingBackups " +
+                        "وامنح المستخدم \"NT SERVICE\\MSSQLSERVER\" صلاحية الكتابة عليه.", ex);
+                throw;
+            }
             return path;
         }
 

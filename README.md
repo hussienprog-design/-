@@ -86,7 +86,8 @@ ParkingSystem.sln
 │           └── LicenseForm.cs           ← التفعيل
 │
 ├── tests/ParkingSystem.Tests/     ← 23 اختبار تلقائي للحسابات والأمان
-└── tools/LicenseGenerator/        ← أداة البائع لتوليد مفاتيح التفعيل (لا تُعطى للعميل)
+├── tools/LicenseGenerator/        ← أداة البائع لتوليد مفاتيح التفعيل (لا تُعطى للعميل)
+└── tools/SmokeTest/               ← فحص شامل لكل العمليات على SQL Server حقيقي
 ```
 
 ### فكرة التصميم (لمن يراجع الكود)
@@ -150,6 +151,16 @@ ParkingSystem.sln
 3. كل الأجهزة تشوف نفس البيانات، والشاشة تتحدث تلقائيًا كل 30 ثانية.
 
 ---
+
+## الفحص الشامل على SQL Server
+أداة `tools/SmokeTest` تجرب كل عمليات النظام على SQL Server حقيقي: الدخول والخروج والدفع، والاشتراكات، والمصروفات، وإقفال الوردية، والتقارير، والنسخ الاحتياطي.
+تعمل على قاعدة بيانات تجريبية منفصلة اسمها `ParkingDB_SmokeTest` وتحذفها في النهاية، يعني بياناتك الحقيقية ما تتأثر.
+
+```
+dotnet run --project tools/SmokeTest
+```
+
+لخادم آخر: `dotnet run --project tools/SmokeTest -- "Server=.\SQLEXPRESS"`
 
 ## الاختبارات
 من Visual Studio: **Test ← Run All Tests**. الاختبارات تغطي:

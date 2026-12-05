@@ -317,6 +317,8 @@ namespace ParkingSystem.App.Forms
             actions.Controls.Add(btnRestore);
 
             Ui.AddField(f, "مجلد النسخ", txtBackupFolder);
+            Label backupHint = Ui.Label("اتركه فارغًا لاستخدام المجلد الافتراضي لـ SQL Server.", 10, false, Theme.Muted);
+            Ui.AddField(f, "", backupHint);
             Ui.AddField(f, "", btnBrowse);
             Ui.AddField(f, "", actions);
             return card;
@@ -364,9 +366,8 @@ namespace ParkingSystem.App.Forms
             chkPreview.Checked = s.PrintPreview;
             txtFooter.Text = s.ReceiptFooter;
 
-            txtBackupFolder.Text = string.IsNullOrWhiteSpace(s.BackupFolder)
-                ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "ParkingBackups")
-                : s.BackupFolder;
+            // فارغ = مجلد النسخ الافتراضي لـ SQL Server (الأضمن من ناحية الصلاحيات)
+            txtBackupFolder.Text = s.BackupFolder ?? "";
         }
 
         private static decimal Clamp(NumericUpDown num, decimal value)
@@ -500,7 +501,12 @@ namespace ParkingSystem.App.Forms
             using (var dialog = new OpenFileDialog())
             {
                 dialog.Filter = "نسخ احتياطية|*.bak";
-                dialog.InitialDirectory = txtBackupFolder.Text;
+                string folder = txtBackupFolder.Text.Trim();
+                if (folder.Length == 0)
+                {
+                    try { folder = new BackupRepository().GetDefaultBackupFolder(); } catch { folder = ""; }
+                }
+                dialog.InitialDirectory = folder;
                 if (dialog.ShowDialog(this) != DialogResult.OK) return;
 
                 if (!Ui.Confirm(this, "سيتم استبدال كل البيانات الحالية بالنسخة المختارة.\nهل أنت متأكد؟")) return;
