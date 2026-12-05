@@ -329,5 +329,30 @@ namespace ParkingSystem.App.UI
             AutoScaleMode = AutoScaleMode.Dpi;
             KeyPreview = true;
         }
+
+        /// <summary>
+        /// نافذة بمقاس ثابت: لا تُكبَّر ولا يُغيَّر حجمها، وكل الحقول ظاهرة من البداية.
+        /// </summary>
+        protected void SetFixedSize(int width, int height)
+        {
+            ClientSize = new Size(width, height);
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            MaximizeBox = false;
+            MinimizeBox = false;
+            StartPosition = FormStartPosition.CenterParent;
+        }
+
+        /// <summary>إذا كانت الشاشة أصغر من النافذة، نصغّرها لتظهر كاملة داخل الشاشة.</summary>
+        protected override void OnLoad(EventArgs e)
+        {
+            base.OnLoad(e);
+            if (WindowState != FormWindowState.Normal) return;
+            Rectangle area = Screen.FromControl(this).WorkingArea;
+            if (Width > area.Width || Height > area.Height)
+            {
+                Size = new Size(Math.Min(Width, area.Width), Math.Min(Height, area.Height));
+                Location = new Point(area.Left + (area.Width - Width) / 2, area.Top + (area.Height - Height) / 2);
+            }
+        }
     }
 }

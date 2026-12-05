@@ -25,13 +25,12 @@ namespace ParkingSystem.App.Forms
         public UsersForm()
         {
             Text = "المستخدمون والصلاحيات";
-            ClientSize = new Size(1000, 600);
-            MinimumSize = new Size(860, 520);
+            SetFixedSize(1140, 620);
             Padding = new Padding(20);
 
             var root = Ui.Table(2, 1);
-            root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 58));
-            root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 42));
+            root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));  // الجدول
+            root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 540)); // نموذج الإضافة
             Controls.Add(root);
 
             // الجدول (يمين)
@@ -52,7 +51,7 @@ namespace ParkingSystem.App.Forms
             stack.AutoSize = true;
 
             lblMode = Ui.Heading("مستخدم جديد");
-            TableLayoutPanel f = Ui.FormGrid(140);
+            TableLayoutPanel f = Ui.FormGrid(150);
             txtUsername = Ui.TextBox();
             txtUsername.RightToLeft = RightToLeft.No;
             txtFullName = Ui.TextBox();

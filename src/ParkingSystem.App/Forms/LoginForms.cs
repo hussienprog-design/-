@@ -98,11 +98,8 @@ namespace ParkingSystem.App.Forms
         public ChangePasswordForm(bool required)
         {
             Text = "تغيير كلمة المرور";
+            SetFixedSize(460, 380);
             StartPosition = FormStartPosition.CenterScreen;
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            MaximizeBox = false;
-            MinimizeBox = false;
-            ClientSize = new Size(440, 380);
             Padding = new Padding(20);
 
             var card = new CardPanel { Dock = DockStyle.Fill };

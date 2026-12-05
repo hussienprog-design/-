@@ -46,8 +46,7 @@ namespace ParkingSystem.App.Forms
         public SettingsForm()
         {
             Text = "إعدادات النظام";
-            ClientSize = new Size(1040, 720);
-            MinimumSize = new Size(900, 600);
+            SetFixedSize(1120, 720);
             Padding = new Padding(20);
 
             var root = Ui.Table(2, 2);
@@ -530,10 +529,7 @@ namespace ParkingSystem.App.Forms
         public RestorePickerForm()
         {
             Text = "استعادة نسخة احتياطية";
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            MaximizeBox = false;
-            MinimizeBox = false;
-            ClientSize = new Size(720, 460);
+            SetFixedSize(720, 460);
             Padding = new Padding(20);
 
             var card = new CardPanel { Dock = DockStyle.Fill };

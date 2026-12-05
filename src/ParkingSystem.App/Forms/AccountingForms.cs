@@ -26,9 +26,7 @@ namespace ParkingSystem.App.Forms
         public AccountingForm()
         {
             Text = "المحاسبة والتقارير";
-            ClientSize = new Size(1200, 760);
-            MinimumSize = new Size(1000, 640);
-            WindowState = FormWindowState.Maximized;
+            SetFixedSize(1280, 700);
             Padding = new Padding(20);
 
             var root = Ui.Table(1, 4);
@@ -137,7 +135,7 @@ namespace ParkingSystem.App.Forms
             t.RowStyles.Add(new RowStyle(SizeType.Percent, 40));
             t.RowStyles.Add(new RowStyle(SizeType.Percent, 60));
             var cap = new Label { Dock = DockStyle.Fill, Text = caption, Font = Theme.Font(11), ForeColor = Theme.Muted, TextAlign = ContentAlignment.MiddleLeft };
-            value = new Label { Dock = DockStyle.Fill, Text = "-", Font = Theme.Font(17, true), ForeColor = color, TextAlign = ContentAlignment.MiddleLeft };
+            value = new Label { Dock = DockStyle.Fill, Text = "-", Font = Theme.Font(15, true), ForeColor = color, TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true };
             t.Controls.Add(cap, 0, 0);
             t.Controls.Add(value, 0, 1);
             card.Controls.Add(t);
@@ -247,10 +245,7 @@ namespace ParkingSystem.App.Forms
         public ExpenseForm()
         {
             Text = "تسجيل مصروف";
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            MaximizeBox = false;
-            MinimizeBox = false;
-            ClientSize = new Size(520, 300);
+            SetFixedSize(580, 300);
             Padding = new Padding(20);
 
             var card = new CardPanel { Dock = DockStyle.Fill };
@@ -258,7 +253,7 @@ namespace ParkingSystem.App.Forms
             var stack = Ui.Table(1, 3);
             card.Controls.Add(stack);
 
-            TableLayoutPanel f = Ui.FormGrid(110);
+            TableLayoutPanel f = Ui.FormGrid(140);
             txtDescription = Ui.TextBox();
             numAmount = Ui.Number(0, 1000000, 2);
             Ui.AddField(f, "البيان", txtDescription);
@@ -302,10 +297,7 @@ namespace ParkingSystem.App.Forms
         public ShiftCloseForm()
         {
             Text = "إقفال الوردية";
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            MaximizeBox = false;
-            MinimizeBox = false;
-            ClientSize = new Size(560, 640);
+            SetFixedSize(580, 640);
             Padding = new Padding(20);
 
             var card = new CardPanel { Dock = DockStyle.Fill, BorderColor = Theme.Brand };
@@ -421,13 +413,12 @@ namespace ParkingSystem.App.Forms
         public SubscriptionsForm()
         {
             Text = "الاشتراكات الشهرية";
-            ClientSize = new Size(1120, 640);
-            MinimumSize = new Size(960, 560);
+            SetFixedSize(1220, 660);
             Padding = new Padding(20);
 
             var root = Ui.Table(2, 1);
-            root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 60));
-            root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 40));
+            root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));  // الجدول
+            root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 540)); // نموذج الإضافة
             Controls.Add(root);
 
             var listCard = new CardPanel { Dock = DockStyle.Fill };
@@ -447,7 +438,7 @@ namespace ParkingSystem.App.Forms
             stack.Dock = DockStyle.Top;
             stack.AutoSize = true;
 
-            TableLayoutPanel f = Ui.FormGrid(120);
+            TableLayoutPanel f = Ui.FormGrid(140);
             txtPlate = Ui.TextBox(15);
             txtName = Ui.TextBox();
             txtPhone = Ui.TextBox();

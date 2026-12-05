@@ -19,11 +19,8 @@ namespace ParkingSystem.App.Forms
         public LicenseForm()
         {
             Text = "تفعيل البرنامج";
+            SetFixedSize(560, 470);
             StartPosition = FormStartPosition.CenterScreen;
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            MaximizeBox = false;
-            MinimizeBox = false;
-            ClientSize = new Size(560, 470);
             Padding = new Padding(20);
 
             var card = new CardPanel { Dock = DockStyle.Fill };
