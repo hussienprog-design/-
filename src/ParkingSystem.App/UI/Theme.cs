@@ -179,7 +179,7 @@ namespace ParkingSystem.App.UI
                 Size subSize = TextRenderer.MeasureText(SubText, sub);
                 int top = (Height - mainSize.Height - subSize.Height - 4) / 2;
                 TextRenderer.DrawText(g, Text, Font, new Rectangle(0, top, Width, mainSize.Height), textColor, flags);
-                TextRenderer.DrawText(g, SubText, sub, new Rectangle(0, top + mainSize.Height + 4, Width, subSize.Height), textColor, flags);
+                TextRenderer.DrawText(g, Digits.Latin(SubText), sub, new Rectangle(0, top + mainSize.Height + 4, Width, subSize.Height), textColor, flags);
             }
         }
     }

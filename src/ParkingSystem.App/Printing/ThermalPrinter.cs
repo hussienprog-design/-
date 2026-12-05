@@ -185,6 +185,10 @@ namespace ParkingSystem.App.Printing
             var center = new StringFormat(StringFormatFlags.DirectionRightToLeft) { Alignment = StringAlignment.Center };
             var start = new StringFormat(StringFormatFlags.DirectionRightToLeft) { Alignment = StringAlignment.Near };
             var end = new StringFormat(StringFormatFlags.DirectionRightToLeft) { Alignment = StringAlignment.Far };
+            // الأرقام في الإيصال بالإنجليزية دائمًا
+            center.SetDigitSubstitution(0, StringDigitSubstitute.None);
+            start.SetDigitSubstitution(0, StringDigitSubstitute.None);
+            end.SetDigitSubstitution(0, StringDigitSubstitute.None);
 
             foreach (ReceiptLine line in lines)
             {

@@ -263,6 +263,7 @@ namespace ParkingSystem.App.Forms
                 ForeColor = Theme.Ink,
                 BorderStyle = BorderStyle.None,
                 TextAlign = HorizontalAlignment.Center,
+                RightToLeft = RightToLeft.No,     // أرقام اللوحة بالإنجليزية
                 MaxLength = 20
             };
             pill.Controls.Add(txtPlate);

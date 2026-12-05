@@ -45,10 +45,10 @@ namespace ParkingSystem.App.Forms
             AddPeriodButton(period, "هذا الشهر", () => SetPeriod(new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1), DateTime.Today));
 
             period.Controls.Add(Ui.Label("من", 12, false, Theme.Muted));
-            dtFrom = new DateTimePicker { Format = DateTimePickerFormat.Short, Width = 140, Font = Theme.Font(12), Margin = new Padding(4, 10, 4, 4) };
+            dtFrom = new DateTimePicker { Format = DateTimePickerFormat.Short, Width = 140, RightToLeft = RightToLeft.No, Font = Theme.Font(12), Margin = new Padding(4, 10, 4, 4) };
             period.Controls.Add(dtFrom);
             period.Controls.Add(Ui.Label("إلى", 12, false, Theme.Muted));
-            dtTo = new DateTimePicker { Format = DateTimePickerFormat.Short, Width = 140, Font = Theme.Font(12), Margin = new Padding(4, 10, 4, 4) };
+            dtTo = new DateTimePicker { Format = DateTimePickerFormat.Short, Width = 140, RightToLeft = RightToLeft.No, Font = Theme.Font(12), Margin = new Padding(4, 10, 4, 4) };
             period.Controls.Add(dtTo);
 
             RoundButton btnShow = Ui.Primary("عرض", 12);
@@ -465,10 +465,13 @@ namespace ParkingSystem.App.Forms
 
             TableLayoutPanel f = Ui.FormGrid(140);
             txtPlate = Ui.TextBox(15);
+            txtPlate.RightToLeft = RightToLeft.No;
             txtName = Ui.TextBox();
             txtPhone = Ui.TextBox();
+            txtPhone.RightToLeft = RightToLeft.No;
             txtSpot = Ui.TextBox();
-            dtStart = new DateTimePicker { Format = DateTimePickerFormat.Short, Font = Theme.Font(12), Dock = DockStyle.Fill, Margin = new Padding(4, 4, 4, 8) };
+            txtSpot.RightToLeft = RightToLeft.No;
+            dtStart = new DateTimePicker { Format = DateTimePickerFormat.Short, Font = Theme.Font(12), Dock = DockStyle.Fill, Margin = new Padding(4, 4, 4, 8), RightToLeft = RightToLeft.No };
             numDuration = Ui.Number(1, 365, 0);
             numDuration.Value = 1;
             cmbUnit = Ui.Combo("شهر", "يوم");

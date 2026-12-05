@@ -29,6 +29,7 @@ namespace LicenseManager.Forms
             TableLayoutPanel f = Ui.FormGrid(190);
             txtName = Ui.TextBox();
             txtPhone = Ui.TextBox();
+            txtPhone.RightToLeft = RightToLeft.No;
             txtLocation = Ui.TextBox();
             txtMachine = Ui.TextBox(15);
             txtMachine.RightToLeft = RightToLeft.No;

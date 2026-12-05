@@ -151,6 +151,8 @@ namespace ParkingSystem.App.Forms
             txtAddress = Ui.TextBox();
             txtPhone = Ui.TextBox();
             txtVatNumber = Ui.TextBox();
+            txtPhone.RightToLeft = RightToLeft.No;
+            txtVatNumber.RightToLeft = RightToLeft.No;
             txtVatNumber.MaxLength = 30;
 
             Ui.AddField(f, "اسم المنشأة", txtBusinessName);

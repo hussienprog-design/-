@@ -59,7 +59,8 @@ namespace ParkingSystem.App.UI
                 Dock = DockStyle.Fill,
                 Margin = new Padding(4, 4, 4, 8),
                 ThousandsSeparator = true,
-                TextAlign = HorizontalAlignment.Left
+                RightToLeft = RightToLeft.No,             // حتى تظهر الأرقام بالإنجليزية
+                TextAlign = HorizontalAlignment.Right
             };
         }
 
@@ -265,25 +266,25 @@ namespace ParkingSystem.App.UI
 
         public static void Info(IWin32Window owner, string message)
         {
-            MessageBox.Show(owner, message, "نظام الموقف", MessageBoxButtons.OK, MessageBoxIcon.Information,
+            MessageBox.Show(owner, Digits.Latin(message), "نظام الموقف", MessageBoxButtons.OK, MessageBoxIcon.Information,
                             MessageBoxDefaultButton.Button1, Rtl);
         }
 
         public static void Warn(IWin32Window owner, string message)
         {
-            MessageBox.Show(owner, message, "تنبيه", MessageBoxButtons.OK, MessageBoxIcon.Warning,
+            MessageBox.Show(owner, Digits.Latin(message), "تنبيه", MessageBoxButtons.OK, MessageBoxIcon.Warning,
                             MessageBoxDefaultButton.Button1, Rtl);
         }
 
         public static void Error(IWin32Window owner, string message)
         {
-            MessageBox.Show(owner, message, "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error,
+            MessageBox.Show(owner, Digits.Latin(message), "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error,
                             MessageBoxDefaultButton.Button1, Rtl);
         }
 
         public static bool Confirm(IWin32Window owner, string message)
         {
-            return MessageBox.Show(owner, message, "تأكيد", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
+            return MessageBox.Show(owner, Digits.Latin(message), "تأكيد", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
                                    MessageBoxDefaultButton.Button2, Rtl) == DialogResult.Yes;
         }
 
@@ -331,6 +332,9 @@ namespace ParkingSystem.App.UI
 
             // أيقونة النظام في أعلى كل نافذة وفي شريط المهام
             try { Icon = Brand.CreateIcon() ?? Icon; } catch { /* نبقي الأيقونة الافتراضية */ }
+
+            // كل الأرقام تظهر بالإنجليزية في كل عناصر النافذة
+            Digits.Apply(this);
         }
 
         /// <summary>

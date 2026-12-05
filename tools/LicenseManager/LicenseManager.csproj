@@ -28,6 +28,7 @@
     <Compile Include="..\..\src\ParkingSystem.App\UI\Theme.cs" Link="UI\Theme.cs" />
     <Compile Include="..\..\src\ParkingSystem.App\UI\Ui.cs" Link="UI\Ui.cs" />
     <Compile Include="..\..\src\ParkingSystem.App\UI\Brand.cs" Link="UI\Brand.cs" />
+    <Compile Include="..\..\src\ParkingSystem.App\UI\Digits.cs" Link="UI\Digits.cs" />
     <EmbeddedResource Include="..\..\src\ParkingSystem.App\Resources\logo.png" LogicalName="Brand.logo.png" />
     <EmbeddedResource Include="..\..\src\ParkingSystem.App\Resources\logo-mono.png" LogicalName="Brand.logo-mono.png" />
     <EmbeddedResource Include="..\..\src\ParkingSystem.App\Resources\login-panel.png" LogicalName="Brand.login-panel.png" />
