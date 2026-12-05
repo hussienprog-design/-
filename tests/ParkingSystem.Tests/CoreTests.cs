@@ -145,7 +145,11 @@ namespace ParkingSystem.Tests
         public void Plate_IsNormalized()
         {
             Assert.Equal("1234 أ ب ج", PlateHelper.Normalize("  ١٢٣٤   أ ب ج "));
+            Assert.Equal("1234 أ ب ج", PlateHelper.Normalize("١٢٣٤أبج"));
             Assert.Equal("ABC 123", PlateHelper.Normalize("abc  123"));
+            Assert.Equal("123 ABC", PlateHelper.Normalize("123ABC"));
+            Assert.Equal("123 ABC", PlateHelper.Normalize("123 abc"));
+            Assert.Equal("123 ABC", PlateHelper.Normalize("١٢٣ ABC"));
         }
 
         [Fact]

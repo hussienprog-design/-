@@ -218,7 +218,7 @@ namespace ParkingSystem.App.Forms
             left.Controls.Add(BuildReceiptCard(), 0, 0);
 
             var help = new CardPanel { Dock = DockStyle.Fill, BackColor = Theme.Chip, Padding = new Padding(16, 10, 16, 10) };
-            Label helpText = Ui.Label("اختصارات:  F1 دخول  ·  F2 خروج  ·  Enter بحث  ·  F5 إعادة طباعة  ·  Esc إلغاء", 11, false, Theme.Ink);
+            Label helpText = Ui.Label("اختصارات:  F1 أو Ctrl+1 دخول  ·  F2 أو Ctrl+2 خروج  ·  Enter بحث  ·  F5 إعادة طباعة  ·  Esc إلغاء", 11, false, Theme.Ink);
             helpText.Dock = DockStyle.Fill;
             helpText.AutoSize = false;
             help.Controls.Add(helpText);
@@ -296,7 +296,7 @@ namespace ParkingSystem.App.Forms
             t.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
 
             RoundButton btnEntry = Ui.Button("دخول", Theme.Brand, Color.White, 26);
-            btnEntry.SubText = "F1 - يطبع تذكرة";
+            btnEntry.SubText = "F1 أو Ctrl+1 - يطبع تذكرة";
             btnEntry.SubFont = Theme.Font(12);
             btnEntry.Radius = 22;
             btnEntry.Dock = DockStyle.Fill;
@@ -304,7 +304,7 @@ namespace ParkingSystem.App.Forms
             btnEntry.Click += (s, e) => RegisterEntry();
 
             RoundButton btnExit = Ui.Button("خروج", Theme.Amber, Theme.Ink, 26);
-            btnExit.SubText = "F2 - يحسب المبلغ";
+            btnExit.SubText = "F2 أو Ctrl+2 - يحسب المبلغ";
             btnExit.SubFont = Theme.Font(12);
             btnExit.Radius = 22;
             btnExit.Dock = DockStyle.Fill;
@@ -466,8 +466,16 @@ namespace ParkingSystem.App.Forms
         {
             switch (keyData)
             {
-                case Keys.F1: RegisterEntry(); return true;
-                case Keys.F2: LookupExit(txtPlate.Text); return true;
+                // في كثير من اللابتوبات أزرار F تتحكم بالصوت والإضاءة (وتحتاج Fn)،
+                // لذلك نوفر بديلًا: Ctrl+1 للدخول و Ctrl+2 للخروج
+                case Keys.F1:
+                case Keys.Control | Keys.D1:
+                case Keys.Control | Keys.NumPad1:
+                    RegisterEntry(); return true;
+                case Keys.F2:
+                case Keys.Control | Keys.D2:
+                case Keys.Control | Keys.NumPad2:
+                    LookupExit(txtPlate.Text); return true;
                 case Keys.F5: ReprintLast(); return true;
                 case Keys.Escape: ClearPending(); return true;
             }
@@ -495,7 +503,7 @@ namespace ParkingSystem.App.Forms
             }
             else
             {
-                SetStatus("المركبة غير موجودة داخل الموقف. اضغط F1 لتسجيل الدخول.", false);
+                SetStatus("المركبة غير موجودة داخل الموقف. اضغط F1 (أو Ctrl+1) لتسجيل الدخول.", false);
             }
         }
 

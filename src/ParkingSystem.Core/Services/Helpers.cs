@@ -11,35 +11,49 @@ namespace ParkingSystem.Core.Services
     public static class PlateHelper
     {
         /// <summary>
-        /// - يحذف المسافات الزائدة
-        /// - يحوّل الأرقام العربية (١٢٣) إلى (123)
-        /// - يحوّل الحروف الإنجليزية إلى كبيرة
-        /// مثال: "  ١٢٣٤   أ ب ج " ← "1234 أ ب ج"
+        /// يكتب اللوحة دائمًا بنفس الشكل مهما كانت طريقة الكتابة:
+        ///   - الأرقام العربية (١٢٣) تتحول إلى (123)
+        ///   - الحروف الإنجليزية تصبح كبيرة
+        ///   - مسافة واحدة بين مجموعة الأرقام ومجموعة الحروف
+        ///   - الحروف العربية تُفصل بمسافات (مثل اللوحات السعودية)
+        /// أمثلة: "123abc" و "123 ABC" ← "123 ABC"
+        ///        "١٢٣٤أبج" و "1234  أ ب ج" ← "1234 أ ب ج"
         /// </summary>
         public static string Normalize(string plate)
         {
             if (plate == null) return "";
-            var sb = new StringBuilder();
-            bool lastWasSpace = false;
 
-            foreach (char c in plate.Trim())
+            // 1) نحذف كل المسافات ونوحّد الأرقام والحروف
+            var chars = new StringBuilder();
+            foreach (char c in plate)
             {
                 char ch = c;
-                if (ch >= '٠' && ch <= '٩') ch = (char)('0' + (ch - '٠'));   // أرقام عربية
-                if (ch >= '۰' && ch <= '۹') ch = (char)('0' + (ch - '۰'));   // أرقام فارسية
-
-                if (char.IsWhiteSpace(ch))
-                {
-                    if (!lastWasSpace) sb.Append(' ');
-                    lastWasSpace = true;
-                }
-                else
-                {
-                    sb.Append(char.ToUpperInvariant(ch));
-                    lastWasSpace = false;
-                }
+                if (ch >= '\u0660' && ch <= '\u0669') ch = (char)('0' + (ch - '\u0660'));   // أرقام عربية
+                if (ch >= '\u06F0' && ch <= '\u06F9') ch = (char)('0' + (ch - '\u06F0'));   // أرقام فارسية
+                if (char.IsWhiteSpace(ch) || ch == '-' || ch == '\u0640') continue;          // مسافات وشرطات وتطويل
+                chars.Append(char.ToUpperInvariant(ch));
             }
-            return sb.ToString();
+
+            // 2) نقسمها إلى مجموعات: أرقام / حروف، ونضع مسافة بين كل مجموعة
+            var result = new StringBuilder();
+            for (int i = 0; i < chars.Length; i++)
+            {
+                char ch = chars[i];
+                if (i > 0)
+                {
+                    char prev = chars[i - 1];
+                    bool groupChanged = char.IsDigit(prev) != char.IsDigit(ch);
+                    bool arabicLetters = IsArabicLetter(prev) && IsArabicLetter(ch);
+                    if (groupChanged || arabicLetters) result.Append(' ');
+                }
+                result.Append(ch);
+            }
+            return result.ToString();
+        }
+
+        private static bool IsArabicLetter(char c)
+        {
+            return c >= '\u0621' && c <= '\u064A';
         }
 
         public static bool IsValid(string normalizedPlate)
