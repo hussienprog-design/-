@@ -101,6 +101,7 @@ namespace ParkingSystem.Core.Data
                 { "LicenseKey", s.LicenseKey },
                 { "LicenseCustomer", s.LicenseCustomer },
                 { "InstallDate", s.InstallDate },
+                { "LastRunDate", s.LastRunDate },
                 { "BackupFolder", s.BackupFolder }
             };
         }
@@ -142,6 +143,7 @@ namespace ParkingSystem.Core.Data
                 LicenseKey = Str(v, "LicenseKey", d.LicenseKey),
                 LicenseCustomer = Str(v, "LicenseCustomer", d.LicenseCustomer),
                 InstallDate = Str(v, "InstallDate", d.InstallDate),
+                LastRunDate = Str(v, "LastRunDate", d.LastRunDate),
                 BackupFolder = Str(v, "BackupFolder", d.BackupFolder)
             };
         }

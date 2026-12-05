@@ -20,6 +20,8 @@
   <!-- سكربت قاعدة البيانات يُضمَّن داخل البرنامج لينفَّذ تلقائيًا عند أول تشغيل -->
   <ItemGroup>
     <EmbeddedResource Include="..\..\database\ParkingDB.sql" LogicalName="ParkingDB.sql" />
+    <!-- المفتاح العام للتحقق من مفاتيح الاشتراك (ينشئه برنامج إدارة الاشتراكات عند البائع) -->
+    <EmbeddedResource Include="license-public.key" LogicalName="license-public.key" Condition="Exists('license-public.key')" />
   </ItemGroup>
 
 </Project>

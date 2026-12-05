@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    برنامج إدارة اشتراكات العملاء (للبائع "شركة نقرة" فقط، لا يُعطى للعملاء).
+    فيه: قائمة العملاء، تواريخ انتهاء اشتراكاتهم، التجديد وتوليد مفاتيح التجديد، وسجل المدفوعات.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>LicenseManager</RootNamespace>
+    <AssemblyName>NaqraLicenseManager</AssemblyName>
+    <ApplicationIcon>..\..\src\ParkingSystem.App\Resources\app.ico</ApplicationIcon>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <Product>إدارة اشتراكات نظام المواقف</Product>
+    <Company>شركة نقرة</Company>
+    <Copyright>© شركة نقرة - جميع الحقوق محفوظة</Copyright>
+    <NoWarn>$(NoWarn);WFO1000;WFAC010</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ParkingSystem.Core\ParkingSystem.Core.csproj" />
+  </ItemGroup>
+
+  <!-- نفس ألوان وأزرار البرنامج الرئيسي (ملفات مشتركة بدون نسخ) -->
+  <ItemGroup>
+    <Compile Include="..\..\src\ParkingSystem.App\UI\Theme.cs" Link="UI\Theme.cs" />
+    <Compile Include="..\..\src\ParkingSystem.App\UI\Ui.cs" Link="UI\Ui.cs" />
+    <Compile Include="..\..\src\ParkingSystem.App\UI\Brand.cs" Link="UI\Brand.cs" />
+    <EmbeddedResource Include="..\..\src\ParkingSystem.App\Resources\logo.png" LogicalName="Brand.logo.png" />
+    <EmbeddedResource Include="..\..\src\ParkingSystem.App\Resources\logo-mono.png" LogicalName="Brand.logo-mono.png" />
+    <EmbeddedResource Include="..\..\src\ParkingSystem.App\Resources\login-panel.png" LogicalName="Brand.login-panel.png" />
+    <EmbeddedResource Include="..\..\src\ParkingSystem.App\Resources\app.ico" LogicalName="Brand.app.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="connection.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

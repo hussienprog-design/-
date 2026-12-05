@@ -46,6 +46,7 @@ namespace ParkingSystem.Core.Models
         public string LicenseKey { get; set; } = "";
         public string LicenseCustomer { get; set; } = "";
         public string InstallDate { get; set; } = "";        // yyyy-MM-dd يُكتب عند أول تشغيل
+        public string LastRunDate { get; set; } = "";        // آخر يوم شُغّل فيه البرنامج (حماية من تغيير التاريخ)
         public string BackupFolder { get; set; } = "";
 
         /// <summary>يجمع إعدادات التسعير في كائن واحد لحاسبة الأسعار.</summary>

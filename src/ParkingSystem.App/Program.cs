@@ -114,8 +114,17 @@ namespace ParkingSystem.App
 
         public static void RefreshLicense()
         {
+            // إذا رجّع أحد تاريخ الجهاز للخلف، نستخدم آخر تاريخ شُغّل فيه البرنامج
+            DateTime today = LicenseStatus.EffectiveToday(DateTime.Today, Session.Settings.LastRunDate);
+            if (today.ToString("yyyy-MM-dd") != Session.Settings.LastRunDate)
+            {
+                Session.Settings.LastRunDate = today.ToString("yyyy-MM-dd");
+                try { new SettingsRepository().SaveValue("LastRunDate", Session.Settings.LastRunDate); }
+                catch { /* لا نمنع التشغيل بسبب هذا */ }
+            }
+
             Session.License = LicenseStatus.Evaluate(Session.Settings.LicenseKey, Session.MachineCode,
-                                                     Session.Settings.InstallDate, DateTime.Today);
+                                                     Session.Settings.InstallDate, today);
         }
 
         /// <summary>

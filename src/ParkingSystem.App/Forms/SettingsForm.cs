@@ -73,7 +73,7 @@ namespace ParkingSystem.App.Forms
             AddSection(nav, "الموقف والأسعار", BuildPricingSection());
             AddSection(nav, "الضريبة", BuildVatSection());
             AddSection(nav, "الطابعة والإيصال", BuildPrinterSection());
-            AddSection(nav, "الترخيص", BuildLicenseSection());
+            AddSection(nav, "الاشتراك", BuildLicenseSection());
             AddSection(nav, "النسخ الاحتياطي", BuildBackupSection());
 
             // أزرار الحفظ
@@ -263,7 +263,7 @@ namespace ParkingSystem.App.Forms
         private Control BuildLicenseSection()
         {
             TableLayoutPanel f;
-            CardPanel card = SectionCard("الترخيص", "رمز الجهاز يُرسل للبائع للحصول على مفتاح التفعيل.", out f);
+            CardPanel card = SectionCard("اشتراك البرنامج", "الاشتراك شهري. عند التجديد أرسل رمز الجهاز لشركة نقرة، وسيصلك مفتاح تجديد تلصقه هنا.", out f);
 
             lblLicense = Ui.Label("", 12, true);
             var txtMachine = Ui.TextBox();
@@ -271,7 +271,7 @@ namespace ParkingSystem.App.Forms
             txtMachine.RightToLeft = RightToLeft.No;
             txtMachine.Text = Session.MachineCode;
 
-            RoundButton btnActivate = Ui.Primary("إدخال مفتاح التفعيل");
+            RoundButton btnActivate = Ui.Primary("تجديد الاشتراك");
             btnActivate.Click += (s, e) =>
             {
                 using (var form = new LicenseForm()) form.ShowDialog(this);
@@ -288,7 +288,7 @@ namespace ParkingSystem.App.Forms
         private void UpdateLicenseLabel()
         {
             lblLicense.Text = Session.License.Description;
-            lblLicense.ForeColor = Session.License.IsLicensed ? Theme.Brand : Theme.Danger;
+            lblLicense.ForeColor = !Session.License.IsLicensed ? Theme.Danger : (Session.License.ShowWarning ? Theme.Amber : Theme.Brand);
         }
 
         private Control BuildBackupSection()
@@ -418,6 +418,7 @@ namespace ParkingSystem.App.Forms
                 LicenseKey = old.LicenseKey,
                 LicenseCustomer = old.LicenseCustomer,
                 InstallDate = old.InstallDate,
+                LastRunDate = old.LastRunDate,
                 BackupFolder = txtBackupFolder.Text.Trim()
             };
         }

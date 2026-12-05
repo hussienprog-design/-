@@ -9,7 +9,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ParkingSystem.Core", "src\P
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ParkingSystem.Tests", "tests\ParkingSystem.Tests\ParkingSystem.Tests.csproj", "{88F6257B-FF55-47F9-A0A3-1C5C77DDA6DF}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "LicenseGenerator", "tools\LicenseGenerator\LicenseGenerator.csproj", "{F3D783CF-C3ED-46CD-AFD4-E7CEF79C2B0E}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "LicenseManager", "tools\LicenseManager\LicenseManager.csproj", "{F3D783CF-C3ED-46CD-AFD4-E7CEF79C2B0E}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SmokeTest", "tools\SmokeTest\SmokeTest.csproj", "{6A7B8C9D-0E1F-4A2B-9C3D-4E5F6A7B8C9D}"
 EndProject

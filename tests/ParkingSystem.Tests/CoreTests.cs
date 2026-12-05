@@ -236,48 +236,90 @@ namespace ParkingSystem.Tests
         [Fact]
         public void License_ValidForSameMachineOnly()
         {
+            string privateKey, publicKey;
+            LicenseKey.CreateKeyPair(out privateKey, out publicKey);
             string machine = LicenseKey.MachineCodeFrom("PC-1|guid-1");
             string other = LicenseKey.MachineCodeFrom("PC-2|guid-2");
-            string key = LicenseKey.Generate(machine, new DateTime(2030, 1, 1));
-            DateTime? expiry;
+            string key = LicenseKey.Generate(privateKey, machine, new DateTime(2030, 1, 1));
+            DateTime expiry;
 
-            Assert.True(LicenseKey.Validate(key, machine, out expiry));
+            Assert.True(LicenseKey.Validate(publicKey, key, machine, out expiry));
             Assert.Equal(new DateTime(2030, 1, 1), expiry);
-            Assert.False(LicenseKey.Validate(key, other, out expiry));
-            Assert.False(LicenseKey.Validate(key.Replace("2030", "2099"), machine, out expiry));
+            Assert.False(LicenseKey.Validate(publicKey, key, other, out expiry));
+            Assert.False(LicenseKey.Validate(publicKey, key.Replace("2030", "2099"), machine, out expiry));
         }
 
         [Fact]
-        public void License_LifetimeKey()
+        public void License_KeyFromAnotherSellerIsRejected()
         {
+            string privateA, publicA, privateB, publicB;
+            LicenseKey.CreateKeyPair(out privateA, out publicA);
+            LicenseKey.CreateKeyPair(out privateB, out publicB);
             string machine = LicenseKey.MachineCodeFrom("PC-1");
-            string key = LicenseKey.Generate(machine, null);
-            LicenseStatus status = LicenseStatus.Evaluate(key, machine, "2020-01-01", DateTime.Today);
+            string forged = LicenseKey.Generate(privateB, machine, new DateTime(2030, 1, 1));
+            DateTime expiry;
 
-            Assert.StartsWith("00000000-", key);
+            Assert.False(LicenseKey.Validate(publicA, forged, machine, out expiry));
+            Assert.Equal(publicA, LicenseKey.PublicKeyFromPrivate(privateA));
+        }
+
+        [Fact]
+        public void License_AcceptsKeyWithSpacesFromWhatsApp()
+        {
+            string privateKey, publicKey;
+            LicenseKey.CreateKeyPair(out privateKey, out publicKey);
+            string machine = LicenseKey.MachineCodeFrom("PC-1");
+            string key = LicenseKey.Generate(privateKey, machine, new DateTime(2030, 1, 1));
+            DateTime expiry;
+
+            Assert.True(LicenseKey.Validate(publicKey, " " + key.Replace("-", "-\n").ToLowerInvariant() + " ", machine, out expiry));
+        }
+
+        [Fact]
+        public void License_ActiveSubscription_ShowsDaysLeft()
+        {
+            string privateKey, publicKey;
+            LicenseKey.CreateKeyPair(out privateKey, out publicKey);
+            string machine = LicenseKey.MachineCodeFrom("PC-1");
+            string key = LicenseKey.Generate(privateKey, machine, new DateTime(2026, 12, 10));
+            LicenseStatus status = LicenseStatus.Evaluate(publicKey, key, machine, "2026-01-01", new DateTime(2026, 12, 4));
+
             Assert.True(status.IsLicensed);
-            Assert.Null(status.Expiry);
-        }
-
-        [Fact]
-        public void License_ExpiredKey_FallsBackToTrial()
-        {
-            string machine = LicenseKey.MachineCodeFrom("PC-1");
-            string key = LicenseKey.Generate(machine, new DateTime(2020, 1, 1));
-            LicenseStatus status = LicenseStatus.Evaluate(key, machine, "2026-12-01", new DateTime(2026, 12, 4));
-
-            Assert.False(status.IsLicensed);
-            Assert.True(status.IsTrial);
-            Assert.Equal(27, status.TrialDaysLeft);
+            Assert.Equal(7, status.DaysLeft);
+            Assert.True(status.ShowWarning);
             Assert.True(status.CanUse);
         }
 
         [Fact]
-        public void Trial_EndsAfterThirtyDays()
+        public void License_ExpiredSubscription_DoesNotFallBackToTrial()
         {
-            LicenseStatus status = LicenseStatus.Evaluate("", "X", "2026-11-01", new DateTime(2026, 12, 4));
+            string privateKey, publicKey;
+            LicenseKey.CreateKeyPair(out privateKey, out publicKey);
+            string machine = LicenseKey.MachineCodeFrom("PC-1");
+            string key = LicenseKey.Generate(privateKey, machine, new DateTime(2026, 12, 1));
+            LicenseStatus status = LicenseStatus.Evaluate(publicKey, key, machine, "2026-11-30", new DateTime(2026, 12, 4));
 
+            Assert.False(status.IsLicensed);
+            Assert.True(status.WasLicensed);
             Assert.False(status.CanUse);
+        }
+
+        [Fact]
+        public void Trial_IsThirtyDays()
+        {
+            LicenseStatus fresh = LicenseStatus.Evaluate("", "", "X", "2026-12-01", new DateTime(2026, 12, 4));
+            LicenseStatus over = LicenseStatus.Evaluate("", "", "X", "2026-11-01", new DateTime(2026, 12, 4));
+
+            Assert.True(fresh.IsTrial);
+            Assert.Equal(27, fresh.DaysLeft);
+            Assert.False(over.CanUse);
+        }
+
+        [Fact]
+        public void ClockMovedBack_UsesLastRunDate()
+        {
+            Assert.Equal(new DateTime(2026, 12, 20), LicenseStatus.EffectiveToday(new DateTime(2026, 12, 1), "2026-12-20"));
+            Assert.Equal(new DateTime(2026, 12, 21), LicenseStatus.EffectiveToday(new DateTime(2026, 12, 21), "2026-12-20"));
         }
     }
 }

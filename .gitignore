@@ -482,3 +482,7 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# مفتاح التوقيع الخاص بالبائع: لا يُرفع أبدًا
+private.key
+naqra-private*.key

@@ -121,9 +121,10 @@ namespace ParkingSystem.App.Forms
             header.Controls.Add(brand, 0, 0);
 
             // تنبيه الفترة التجريبية (في المنتصف)
-            if (Session.License != null && !Session.License.IsLicensed)
+            // تنبيه الفترة التجريبية أو قرب انتهاء الاشتراك (في المنتصف)
+            if (Session.License != null && Session.License.ShowWarning)
             {
-                Label trial = Ui.Label(Session.License.Description, 12, true, Theme.Danger);
+                Label trial = Ui.Label(Session.License.Description, 12, true, Session.License.IsLicensed ? Theme.Amber : Theme.Danger);
                 trial.Anchor = AnchorStyles.None;
                 header.Controls.Add(trial, 1, 0);
             }
