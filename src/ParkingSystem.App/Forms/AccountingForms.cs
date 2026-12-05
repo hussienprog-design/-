@@ -257,7 +257,7 @@ namespace ParkingSystem.App.Forms
             txtDescription = Ui.TextBox();
             numAmount = Ui.Number(0, 1000000, 2);
             Ui.AddField(f, "البيان", txtDescription);
-            Ui.AddField(f, "المبلغ (ر.س)", numAmount);
+            Ui.AddField(f, "المبلغ (ر.ي)", numAmount);
 
             var buttons = Ui.Row();
             RoundButton btnSave = Ui.Primary("حفظ");
@@ -458,7 +458,7 @@ namespace ParkingSystem.App.Forms
             Ui.AddField(f, "تاريخ البداية", dtStart);
             Ui.AddField(f, "عدد الأشهر", numMonths);
             Ui.AddField(f, "ينتهي في", lblEnd);
-            Ui.AddField(f, "المبلغ (ر.س)", numPrice);
+            Ui.AddField(f, "المبلغ (ر.ي)", numPrice);
             Ui.AddField(f, "طريقة الدفع", cmbPayment);
 
             RoundButton btnSave = Ui.Primary("حفظ وطباعة الإيصال");

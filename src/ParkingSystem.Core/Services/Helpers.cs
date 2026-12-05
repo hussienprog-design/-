@@ -114,9 +114,12 @@ namespace ParkingSystem.Core.Services
     /// <summary>تنسيق المبالغ والتواريخ بشكل موحد في كل الشاشات والإيصالات.</summary>
     public static class Fmt
     {
+        /// <summary>رمز العملة المستخدم في كل الشاشات والإيصالات (ريال يمني).</summary>
+        public const string Currency = "ر.ي";
+
         public static string Money(decimal value)
         {
-            return value.ToString("#,##0.00", CultureInfo.InvariantCulture) + " ر.س";
+            return value.ToString("#,##0.00", CultureInfo.InvariantCulture) + " " + Currency;
         }
 
         public static string Number(decimal value)

@@ -50,7 +50,7 @@ namespace ParkingSystem.Core.Services
             lines.Add(KV("نوع المركبة", t.VehicleType));
             lines.Add(KV("البوابة", s.GateName));
             lines.Add(KV("الموظف", t.EntryUserName));
-            lines.Add(KV("السعر", Fmt.Number(s.FirstHourPrice) + " ر.س أول ساعة"));
+            lines.Add(KV("السعر", Fmt.Number(s.FirstHourPrice) + " " + Fmt.Currency + " أول ساعة"));
             lines.Add(Line(ReceiptLineKind.Separator, ""));
             lines.Add(Line(ReceiptLineKind.Qr, t.Code));
             lines.Add(Line(ReceiptLineKind.Center, t.Code));

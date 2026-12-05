@@ -119,7 +119,7 @@ namespace SmokeTest
             Check("البحث برمز QR التذكرة", () => Expect(parking.FindVehicleInside(t1.Code).Id == t1.Id, "لم يجد التذكرة"));
 
             // ---------------- 5) الخروج والدفع ----------------
-            Check("حساب ساعتين ونصف = 15 ر.س", () =>
+            Check("حساب ساعتين ونصف = 15 ر.ي", () =>
             {
                 MoveEntryBack(t1.Id, 152);
                 Ticket fresh = parking.FindVehicleInside(t1.Code);
@@ -131,7 +131,7 @@ namespace SmokeTest
             });
             Check("المواقف المتاحة رجعت 60", () => Expect(parking.GetAvailableSpaces() == 60, "العدد غير صحيح"));
 
-            Check("تذكرة مفقودة بالبطاقة = 55 ر.س", () =>
+            Check("تذكرة مفقودة بالبطاقة = 55 ر.ي", () =>
             {
                 Ticket t2 = parking.RegisterEntry("4567 أ ب ج", VehicleTypes.All[1]);
                 MoveEntryBack(t2.Id, 30);

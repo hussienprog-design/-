@@ -92,7 +92,7 @@ namespace ParkingSystem.Core.Services
     {
         private const string SecretKey = "CHANGE-ME-Parking-System-Secret-2026";
         public const string Lifetime = "00000000";
-        public const int TrialDays = 14;
+        public const int TrialDays = 30; // شهر
 
         /// <summary>يولّد مفتاح ترخيص لجهاز معين حتى تاريخ معين (null = دائم).</summary>
         public static string Generate(string machineCode, DateTime? expiry)

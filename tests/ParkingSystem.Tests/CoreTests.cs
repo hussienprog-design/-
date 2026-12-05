@@ -13,7 +13,7 @@ namespace ParkingSystem.Tests
     {
         private static readonly DateTime Entry = new DateTime(2026, 12, 4, 17, 40, 0);
 
-        // الإعدادات الافتراضية: 5 ر.س أول ساعة، 5 لكل ساعة إضافية، حد يومي 40، سماح 10 دقائق، الضريبة 15% شاملة
+        // الإعدادات الافتراضية: 5 ر.ي أول ساعة، 5 لكل ساعة إضافية، حد يومي 40، سماح 10 دقائق، الضريبة 15% شاملة
         private static PricingRules DefaultRules()
         {
             return new AppSettings().ToPricingRules();
@@ -268,12 +268,12 @@ namespace ParkingSystem.Tests
 
             Assert.False(status.IsLicensed);
             Assert.True(status.IsTrial);
-            Assert.Equal(11, status.TrialDaysLeft);
+            Assert.Equal(27, status.TrialDaysLeft);
             Assert.True(status.CanUse);
         }
 
         [Fact]
-        public void Trial_EndsAfterFourteenDays()
+        public void Trial_EndsAfterThirtyDays()
         {
             LicenseStatus status = LicenseStatus.Evaluate("", "X", "2026-11-01", new DateTime(2026, 12, 4));
 

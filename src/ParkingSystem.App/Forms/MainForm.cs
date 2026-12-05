@@ -25,7 +25,8 @@ namespace ParkingSystem.App.Forms
 
         // منطقة الإدخال
         private TextBox txtPlate;
-        private readonly List<RadioButton> typeButtons = new List<RadioButton>();
+        private readonly List<RoundButton> typeButtons = new List<RoundButton>();
+        private string selectedVehicleType = VehicleTypes.All[0];
         private DataGridView gridInside;
 
         // إيصال الخروج
@@ -205,7 +206,7 @@ namespace ParkingSystem.App.Forms
 
             // ---------- العمود الأيمن ----------
             var right = Ui.Table(1, 3);
-            right.RowStyles.Add(new RowStyle(SizeType.Absolute, 186));
+            right.RowStyles.Add(new RowStyle(SizeType.Absolute, 196));
             right.RowStyles.Add(new RowStyle(SizeType.Absolute, 140));
             right.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
@@ -275,38 +276,39 @@ namespace ParkingSystem.App.Forms
 
             var types = Ui.Row();
             types.Controls.Add(Ui.Label("نوع المركبة:", 12, false, Theme.Muted));
+            types.WrapContents = false;
             foreach (string type in VehicleTypes.All)
             {
-                var rb = new RadioButton
-                {
-                    Text = type,
-                    Appearance = Appearance.Button,
-                    AutoSize = true,
-                    FlatStyle = FlatStyle.Flat,
-                    Font = Theme.Font(11, true),
-                    Padding = new Padding(10, 2, 10, 2),
-                    Margin = new Padding(4),
-                    TabStop = false,
-                    Cursor = Cursors.Hand
-                };
-                rb.FlatAppearance.BorderSize = 0;
-                rb.CheckedChanged += (s, e) => StyleTypeButton((RadioButton)s);
-                typeButtons.Add(rb);
-                types.Controls.Add(rb);
+                // كل نوع = كبسولة، والمختار يكون أخضر
+                RoundButton chip = Ui.Button(type, Theme.Chip, Theme.Ink, 11);
+                chip.Radius = 100;            // أطراف دائرية كاملة
+                chip.Height = 40;
+                chip.Width += 12;
+                chip.Margin = new Padding(5, 2, 5, 2);
+                chip.TabStop = false;
+                string value = type;
+                chip.Click += (s, e) => SelectVehicleType(value);
+                typeButtons.Add(chip);
+                types.Controls.Add(chip);
             }
-            typeButtons[0].Checked = true;
-            foreach (RadioButton rb in typeButtons) StyleTypeButton(rb);
+            SelectVehicleType(VehicleTypes.All[0]);
             t.Controls.Add(types, 0, 2);
 
             card.Controls.Add(t);
             return card;
         }
 
-        private static void StyleTypeButton(RadioButton rb)
+        private void SelectVehicleType(string type)
         {
-            rb.BackColor = rb.Checked ? Theme.Brand : Theme.Chip;
-            rb.ForeColor = rb.Checked ? Color.White : Theme.Ink;
-            rb.FlatAppearance.CheckedBackColor = Theme.Brand;
+            selectedVehicleType = type;
+            foreach (RoundButton chip in typeButtons)
+            {
+                bool selected = chip.Text == type;
+                chip.BackColor = selected ? Theme.Brand : Theme.Chip;
+                chip.ForeColor = selected ? Color.White : Theme.Ink;
+                chip.Invalidate();
+            }
+            if (txtPlate != null) txtPlate.Focus();
         }
 
         private Control BuildActionButtons()
@@ -543,8 +545,7 @@ namespace ParkingSystem.App.Forms
 
         private string SelectedVehicleType()
         {
-            foreach (RadioButton rb in typeButtons) if (rb.Checked) return rb.Text;
-            return VehicleTypes.All[0];
+            return selectedVehicleType;
         }
 
         private void RegisterEntry()
@@ -558,7 +559,7 @@ namespace ParkingSystem.App.Forms
                 PrintSafely(ReceiptBuilder.EntryTicket(ticket, Session.Settings), "تذكرة دخول " + ticket.Id);
 
             txtPlate.Clear();
-            typeButtons[0].Checked = true;
+            SelectVehicleType(VehicleTypes.All[0]);
             RefreshAll();
             txtPlate.Focus();
         }

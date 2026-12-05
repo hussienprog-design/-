@@ -151,13 +151,13 @@ namespace ParkingSystem.App.Forms
             txtAddress = Ui.TextBox();
             txtPhone = Ui.TextBox();
             txtVatNumber = Ui.TextBox();
-            txtVatNumber.MaxLength = 15;
+            txtVatNumber.MaxLength = 30;
 
             Ui.AddField(f, "اسم المنشأة", txtBusinessName);
             Ui.AddField(f, "اسم البوابة / الجهاز", txtGateName);
             Ui.AddField(f, "العنوان", txtAddress);
             Ui.AddField(f, "رقم الجوال", txtPhone);
-            Ui.AddField(f, "الرقم الضريبي (15 رقم)", txtVatNumber);
+            Ui.AddField(f, "الرقم الضريبي", txtVatNumber);
 
             picLogo = new PictureBox
             {
@@ -192,12 +192,12 @@ namespace ParkingSystem.App.Forms
             numMonthly = Ui.Number(0, 1000000, 2);
 
             Ui.AddField(f, "السعة الكلية (عدد المواقف)", numCapacity);
-            Ui.AddField(f, "سعر أول ساعة (ر.س)", numFirstHour);
-            Ui.AddField(f, "سعر كل ساعة إضافية (ر.س)", numExtraHour);
+            Ui.AddField(f, "سعر أول ساعة (ر.ي)", numFirstHour);
+            Ui.AddField(f, "سعر كل ساعة إضافية (ر.ي)", numExtraHour);
             Ui.AddField(f, "الحد الأقصى اليومي (0 = بدون)", numDailyMax);
             Ui.AddField(f, "فترة السماح (دقيقة)", numGrace);
-            Ui.AddField(f, "غرامة فقدان التذكرة (ر.س)", numLostFee);
-            Ui.AddField(f, "سعر الاشتراك الشهري (ر.س)", numMonthly);
+            Ui.AddField(f, "غرامة فقدان التذكرة (ر.ي)", numLostFee);
+            Ui.AddField(f, "سعر الاشتراك الشهري (ر.ي)", numMonthly);
             return card;
         }
 
@@ -423,12 +423,6 @@ namespace ParkingSystem.App.Forms
             AppSettings s = ReadValues();
 
             if (s.BusinessName.Length == 0) { Ui.Warn(this, "اكتب اسم المنشأة."); ShowSection("المنشأة"); return; }
-            if (s.VatEnabled && s.VatNumber.Length > 0 && s.VatNumber.Length != 15)
-            {
-                Ui.Warn(this, "الرقم الضريبي يجب أن يكون 15 رقمًا.");
-                ShowSection("المنشأة");
-                return;
-            }
             if (s.VatEnabled && s.VatRate <= 0) { Ui.Warn(this, "اكتب نسبة الضريبة."); ShowSection("الضريبة"); return; }
 
             if (Ui.Run(this, () => new SettingsRepository().Save(s)))
