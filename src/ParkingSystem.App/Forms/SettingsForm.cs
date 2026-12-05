@@ -1,0 +1,517 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Printing;
+using System.IO;
+using System.Windows.Forms;
+using ParkingSystem.App.Printing;
+using ParkingSystem.App.UI;
+using ParkingSystem.Core.Data;
+using ParkingSystem.Core.Models;
+using ParkingSystem.Core.Services;
+
+namespace ParkingSystem.App.Forms
+{
+    /// <summary>
+    /// شاشة الإعدادات (للمدير فقط). كل ما يحتاجه العميل لتخصيص النظام بدون تعديل الكود.
+    /// الأقسام في القائمة اليمنى، ومحتوى القسم المختار في اليسار.
+    /// </summary>
+    public class SettingsForm : BaseForm
+    {
+        private readonly Panel content;
+        private readonly Dictionary<string, Control> sections = new Dictionary<string, Control>();
+        private readonly List<RoundButton> sectionButtons = new List<RoundButton>();
+
+        // المنشأة
+        private TextBox txtBusinessName, txtGateName, txtAddress, txtPhone, txtVatNumber;
+        private PictureBox picLogo;
+        private string logoPath;
+
+        // الأسعار
+        private NumericUpDown numCapacity, numFirstHour, numExtraHour, numDailyMax, numGrace, numLostFee, numMonthly;
+
+        // الضريبة
+        private CheckBox chkVatEnabled, chkIncludeVat;
+        private NumericUpDown numVatRate;
+
+        // الطابعة
+        private ComboBox cmbPrinter, cmbPaper;
+        private CheckBox chkAutoEntry, chkAutoExit, chkPrintLogo, chkPrintQr, chkPreview;
+        private TextBox txtFooter;
+
+        // النسخ الاحتياطي
+        private TextBox txtBackupFolder;
+        private Label lblLicense;
+
+        public SettingsForm()
+        {
+            Text = "إعدادات النظام";
+            ClientSize = new Size(1040, 720);
+            MinimumSize = new Size(900, 600);
+            Padding = new Padding(20);
+
+            var root = Ui.Table(2, 2);
+            root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 240));
+            root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 70));
+            Controls.Add(root);
+
+            // القائمة الجانبية
+            var navCard = new CardPanel { Dock = DockStyle.Fill, Padding = new Padding(10) };
+            var nav = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false,
+                RightToLeft = RightToLeft.Yes
+            };
+            navCard.Controls.Add(nav);
+            root.Controls.Add(navCard, 0, 0);
+
+            content = new Panel { Dock = DockStyle.Fill, Padding = new Padding(4) };
+            root.Controls.Add(content, 1, 0);
+
+            AddSection(nav, "المنشأة", BuildBusinessSection());
+            AddSection(nav, "الموقف والأسعار", BuildPricingSection());
+            AddSection(nav, "الضريبة", BuildVatSection());
+            AddSection(nav, "الطابعة والإيصال", BuildPrinterSection());
+            AddSection(nav, "الترخيص", BuildLicenseSection());
+            AddSection(nav, "النسخ الاحتياطي", BuildBackupSection());
+
+            // أزرار الحفظ
+            var buttons = Ui.Row();
+            RoundButton btnSave = Ui.Primary("حفظ الإعدادات");
+            btnSave.Click += (s, e) => Save();
+            RoundButton btnCancel = Ui.Secondary("إلغاء");
+            btnCancel.Click += (s, e) => Close();
+            buttons.Controls.Add(btnSave);
+            buttons.Controls.Add(btnCancel);
+            root.Controls.Add(buttons, 1, 1);
+
+            LoadValues(Session.Settings);
+            ShowSection("المنشأة");
+        }
+
+        // =====================================================================
+        // الأقسام
+        // =====================================================================
+
+        private void AddSection(FlowLayoutPanel nav, string title, Control section)
+        {
+            sections[title] = section;
+            RoundButton b = Ui.Button(title, Color.White, Theme.Ink, 12);
+            b.Width = 200;
+            b.Height = 48;
+            b.Click += (s, e) => ShowSection(title);
+            sectionButtons.Add(b);
+            nav.Controls.Add(b);
+        }
+
+        private void ShowSection(string title)
+        {
+            content.Controls.Clear();
+            content.Controls.Add(sections[title]);
+            foreach (RoundButton b in sectionButtons)
+            {
+                bool active = b.Text == title;
+                b.BackColor = active ? Theme.BrandLight : Color.White;
+                b.ForeColor = active ? Theme.BrandDark : Theme.Ink;
+                b.Invalidate();
+            }
+        }
+
+        /// <summary>بطاقة قسم: عنوان + نموذج حقول.</summary>
+        private static CardPanel SectionCard(string title, string hint, out TableLayoutPanel form)
+        {
+            var card = new CardPanel { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(24, 20, 24, 20) };
+            var stack = Ui.Table(1, 3);
+            stack.Dock = DockStyle.Top;
+            stack.AutoSize = true;
+            stack.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            stack.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            stack.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            stack.Controls.Add(Ui.Heading(title), 0, 0);
+            if (!string.IsNullOrEmpty(hint))
+            {
+                Label h = Ui.Label(hint, 11, false, Theme.Muted);
+                h.MaximumSize = new Size(680, 0);
+                stack.Controls.Add(h, 0, 1);
+            }
+            form = Ui.FormGrid(230);
+            stack.Controls.Add(form, 0, 2);
+            card.Controls.Add(stack);
+            return card;
+        }
+
+        private Control BuildBusinessSection()
+        {
+            TableLayoutPanel f;
+            CardPanel card = SectionCard("بيانات المنشأة", "تظهر في أعلى الشاشة وفي رأس كل إيصال.", out f);
+
+            txtBusinessName = Ui.TextBox();
+            txtGateName = Ui.TextBox();
+            txtAddress = Ui.TextBox();
+            txtPhone = Ui.TextBox();
+            txtVatNumber = Ui.TextBox();
+            txtVatNumber.MaxLength = 15;
+
+            Ui.AddField(f, "اسم المنشأة", txtBusinessName);
+            Ui.AddField(f, "اسم البوابة / الجهاز", txtGateName);
+            Ui.AddField(f, "العنوان", txtAddress);
+            Ui.AddField(f, "رقم الجوال", txtPhone);
+            Ui.AddField(f, "الرقم الضريبي (15 رقم)", txtVatNumber);
+
+            picLogo = new PictureBox
+            {
+                Size = new Size(110, 110), SizeMode = PictureBoxSizeMode.Zoom,
+                BackColor = Theme.Field, BorderStyle = BorderStyle.FixedSingle, Margin = new Padding(4)
+            };
+            RoundButton btnPick = Ui.Secondary("اختيار شعار");
+            btnPick.Click += (s, e) => PickLogo();
+            RoundButton btnClear = Ui.Secondary("حذف الشعار");
+            btnClear.Click += (s, e) => { logoPath = ""; SetLogoPreview(null); };
+            var logoRow = Ui.Row();
+            logoRow.Controls.Add(picLogo);
+            logoRow.Controls.Add(btnPick);
+            logoRow.Controls.Add(btnClear);
+            Ui.AddField(f, "الشعار", logoRow);
+            return card;
+        }
+
+        private Control BuildPricingSection()
+        {
+            TableLayoutPanel f;
+            CardPanel card = SectionCard("الموقف والأسعار",
+                "طريقة الحساب: سعر أول ساعة + سعر كل ساعة إضافية (الساعة الناقصة تُحسب ساعة كاملة)، " +
+                "ولا يتجاوز سعر اليوم الواحد الحد الأقصى اليومي. فترة السماح = دقائق مجانية في البداية.", out f);
+
+            numCapacity = Ui.Number(1, 100000, 0);
+            numFirstHour = Ui.Number(0, 100000, 2);
+            numExtraHour = Ui.Number(0, 100000, 2);
+            numDailyMax = Ui.Number(0, 100000, 2);
+            numGrace = Ui.Number(0, 1440, 0);
+            numLostFee = Ui.Number(0, 100000, 2);
+            numMonthly = Ui.Number(0, 1000000, 2);
+
+            Ui.AddField(f, "السعة الكلية (عدد المواقف)", numCapacity);
+            Ui.AddField(f, "سعر أول ساعة (ر.س)", numFirstHour);
+            Ui.AddField(f, "سعر كل ساعة إضافية (ر.س)", numExtraHour);
+            Ui.AddField(f, "الحد الأقصى اليومي (0 = بدون)", numDailyMax);
+            Ui.AddField(f, "فترة السماح (دقيقة)", numGrace);
+            Ui.AddField(f, "غرامة فقدان التذكرة (ر.س)", numLostFee);
+            Ui.AddField(f, "سعر الاشتراك الشهري (ر.س)", numMonthly);
+            return card;
+        }
+
+        private Control BuildVatSection()
+        {
+            TableLayoutPanel f;
+            CardPanel card = SectionCard("ضريبة القيمة المضافة",
+                "إذا كانت المنشأة مسجلة في الضريبة، يُطبع الإيصال كفاتورة ضريبية مبسطة مع رمز QR " +
+                "(متطلبات المرحلة الأولى من الفوترة الإلكترونية).", out f);
+
+            chkVatEnabled = Ui.Check("المنشأة مسجلة في ضريبة القيمة المضافة");
+            numVatRate = Ui.Number(0, 100, 2);
+            chkIncludeVat = Ui.Check("الأسعار المكتوبة شاملة الضريبة");
+
+            Ui.AddField(f, "التسجيل الضريبي", chkVatEnabled);
+            Ui.AddField(f, "نسبة الضريبة %", numVatRate);
+            Ui.AddField(f, "طريقة التسعير", chkIncludeVat);
+            return card;
+        }
+
+        private Control BuildPrinterSection()
+        {
+            TableLayoutPanel f;
+            CardPanel card = SectionCard("الطابعة الحرارية والإيصال",
+                "ثبّت تعريف الطابعة الحرارية في ويندوز أولًا، ثم اخترها هنا. " +
+                "خيار المعاينة يعرض الإيصال على الشاشة بدل طباعته (مفيد للتجربة بدون طابعة).", out f);
+
+            cmbPrinter = Ui.Combo("(الطابعة الافتراضية في ويندوز)");
+            try
+            {
+                foreach (string name in PrinterSettings.InstalledPrinters) cmbPrinter.Items.Add(name);
+            }
+            catch
+            {
+                // لا توجد خدمة طباعة على الجهاز
+            }
+
+            cmbPaper = Ui.Combo("80 مم", "58 مم");
+            chkAutoEntry = Ui.Check("طباعة تذكرة تلقائيًا عند الدخول");
+            chkAutoExit = Ui.Check("طباعة فاتورة تلقائيًا عند الخروج");
+            chkPrintLogo = Ui.Check("إظهار الشعار في الإيصال");
+            chkPrintQr = Ui.Check("طباعة رمز QR الضريبي");
+            chkPreview = Ui.Check("معاينة على الشاشة بدل الطباعة");
+            txtFooter = Ui.TextBox();
+
+            RoundButton btnTest = Ui.Secondary("طباعة إيصال تجريبي");
+            btnTest.Click += (s, e) => TestPrint();
+
+            Ui.AddField(f, "الطابعة", cmbPrinter);
+            Ui.AddField(f, "عرض الورق", cmbPaper);
+            Ui.AddField(f, "", chkAutoEntry);
+            Ui.AddField(f, "", chkAutoExit);
+            Ui.AddField(f, "", chkPrintLogo);
+            Ui.AddField(f, "", chkPrintQr);
+            Ui.AddField(f, "", chkPreview);
+            Ui.AddField(f, "نص أسفل الإيصال", txtFooter);
+            Ui.AddField(f, "", btnTest);
+            return card;
+        }
+
+        private Control BuildLicenseSection()
+        {
+            TableLayoutPanel f;
+            CardPanel card = SectionCard("الترخيص", "رمز الجهاز يُرسل للبائع للحصول على مفتاح التفعيل.", out f);
+
+            lblLicense = Ui.Label("", 12, true);
+            var txtMachine = Ui.TextBox();
+            txtMachine.ReadOnly = true;
+            txtMachine.RightToLeft = RightToLeft.No;
+            txtMachine.Text = Session.MachineCode;
+
+            RoundButton btnActivate = Ui.Primary("إدخال مفتاح التفعيل");
+            btnActivate.Click += (s, e) =>
+            {
+                using (var form = new LicenseForm()) form.ShowDialog(this);
+                UpdateLicenseLabel();
+            };
+
+            Ui.AddField(f, "الحالة", lblLicense);
+            Ui.AddField(f, "رمز الجهاز", txtMachine);
+            Ui.AddField(f, "", btnActivate);
+            UpdateLicenseLabel();
+            return card;
+        }
+
+        private void UpdateLicenseLabel()
+        {
+            lblLicense.Text = Session.License.Description;
+            lblLicense.ForeColor = Session.License.IsLicensed ? Theme.Brand : Theme.Danger;
+        }
+
+        private Control BuildBackupSection()
+        {
+            TableLayoutPanel f;
+            CardPanel card = SectionCard("النسخ الاحتياطي",
+                "احفظ نسخة من قاعدة البيانات بشكل دوري (يفضّل على فلاشة أو قرص آخر). " +
+                "الاستعادة تستبدل كل البيانات الحالية بالنسخة المختارة.", out f);
+
+            txtBackupFolder = Ui.TextBox();
+            RoundButton btnBrowse = Ui.Secondary("اختيار مجلد");
+            btnBrowse.Click += (s, e) =>
+            {
+                using (var dialog = new FolderBrowserDialog())
+                {
+                    if (dialog.ShowDialog(this) == DialogResult.OK) txtBackupFolder.Text = dialog.SelectedPath;
+                }
+            };
+
+            RoundButton btnBackup = Ui.Primary("إنشاء نسخة احتياطية الآن");
+            btnBackup.Click += (s, e) => BackupNow();
+            RoundButton btnRestore = Ui.Button("استعادة من نسخة", Theme.DangerLight, Theme.Danger, 12);
+            btnRestore.Click += (s, e) => RestoreBackup();
+
+            var actions = Ui.Row();
+            actions.Controls.Add(btnBackup);
+            actions.Controls.Add(btnRestore);
+
+            Ui.AddField(f, "مجلد النسخ", txtBackupFolder);
+            Ui.AddField(f, "", btnBrowse);
+            Ui.AddField(f, "", actions);
+            return card;
+        }
+
+        // =====================================================================
+        // تحميل وحفظ القيم
+        // =====================================================================
+
+        private void LoadValues(AppSettings s)
+        {
+            txtBusinessName.Text = s.BusinessName;
+            txtGateName.Text = s.GateName;
+            txtAddress.Text = s.BusinessAddress;
+            txtPhone.Text = s.BusinessPhone;
+            txtVatNumber.Text = s.VatNumber;
+            logoPath = s.LogoPath;
+            SetLogoPreview(ThermalPrinter.LoadImage(logoPath));
+
+            numCapacity.Value = Clamp(numCapacity, s.Capacity);
+            numFirstHour.Value = Clamp(numFirstHour, s.FirstHourPrice);
+            numExtraHour.Value = Clamp(numExtraHour, s.ExtraHourPrice);
+            numDailyMax.Value = Clamp(numDailyMax, s.DailyMax);
+            numGrace.Value = Clamp(numGrace, s.GraceMinutes);
+            numLostFee.Value = Clamp(numLostFee, s.LostTicketFee);
+            numMonthly.Value = Clamp(numMonthly, s.SubscriptionMonthlyPrice);
+
+            chkVatEnabled.Checked = s.VatEnabled;
+            numVatRate.Value = Clamp(numVatRate, s.VatRate);
+            chkIncludeVat.Checked = s.PricesIncludeVat;
+
+            int printerIndex = string.IsNullOrWhiteSpace(s.PrinterName) ? 0 : cmbPrinter.Items.IndexOf(s.PrinterName);
+            if (printerIndex < 0)
+            {
+                // الطابعة المحفوظة غير مثبتة حاليًا: نعرضها حتى لا تضيع
+                cmbPrinter.Items.Add(s.PrinterName);
+                printerIndex = cmbPrinter.Items.Count - 1;
+            }
+            cmbPrinter.SelectedIndex = printerIndex;
+            cmbPaper.SelectedIndex = s.PaperWidthMm == 58 ? 1 : 0;
+            chkAutoEntry.Checked = s.AutoPrintEntry;
+            chkAutoExit.Checked = s.AutoPrintExit;
+            chkPrintLogo.Checked = s.PrintLogo;
+            chkPrintQr.Checked = s.PrintZatcaQr;
+            chkPreview.Checked = s.PrintPreview;
+            txtFooter.Text = s.ReceiptFooter;
+
+            txtBackupFolder.Text = string.IsNullOrWhiteSpace(s.BackupFolder)
+                ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "ParkingBackups")
+                : s.BackupFolder;
+        }
+
+        private static decimal Clamp(NumericUpDown num, decimal value)
+        {
+            if (value < num.Minimum) return num.Minimum;
+            if (value > num.Maximum) return num.Maximum;
+            return value;
+        }
+
+        /// <summary>يقرأ القيم من الشاشة إلى كائن إعدادات جديد (بدون حفظ).</summary>
+        private AppSettings ReadValues()
+        {
+            AppSettings old = Session.Settings;
+            return new AppSettings
+            {
+                BusinessName = txtBusinessName.Text.Trim(),
+                GateName = txtGateName.Text.Trim(),
+                BusinessAddress = txtAddress.Text.Trim(),
+                BusinessPhone = txtPhone.Text.Trim(),
+                VatNumber = txtVatNumber.Text.Trim(),
+                LogoPath = logoPath ?? "",
+
+                Capacity = (int)numCapacity.Value,
+                FirstHourPrice = numFirstHour.Value,
+                ExtraHourPrice = numExtraHour.Value,
+                DailyMax = numDailyMax.Value,
+                GraceMinutes = (int)numGrace.Value,
+                LostTicketFee = numLostFee.Value,
+                SubscriptionMonthlyPrice = numMonthly.Value,
+
+                VatEnabled = chkVatEnabled.Checked,
+                VatRate = numVatRate.Value,
+                PricesIncludeVat = chkIncludeVat.Checked,
+
+                PrinterName = cmbPrinter.SelectedIndex <= 0 ? "" : Convert.ToString(cmbPrinter.SelectedItem),
+                PaperWidthMm = cmbPaper.SelectedIndex == 1 ? 58 : 80,
+                AutoPrintEntry = chkAutoEntry.Checked,
+                AutoPrintExit = chkAutoExit.Checked,
+                PrintLogo = chkPrintLogo.Checked,
+                PrintZatcaQr = chkPrintQr.Checked,
+                PrintPreview = chkPreview.Checked,
+                ReceiptFooter = txtFooter.Text.Trim(),
+
+                // هذه لا تُعدّل من هنا
+                LicenseKey = old.LicenseKey,
+                LicenseCustomer = old.LicenseCustomer,
+                InstallDate = old.InstallDate,
+                BackupFolder = txtBackupFolder.Text.Trim()
+            };
+        }
+
+        private void Save()
+        {
+            AppSettings s = ReadValues();
+
+            if (s.BusinessName.Length == 0) { Ui.Warn(this, "اكتب اسم المنشأة."); ShowSection("المنشأة"); return; }
+            if (s.VatEnabled && s.VatNumber.Length > 0 && s.VatNumber.Length != 15)
+            {
+                Ui.Warn(this, "الرقم الضريبي يجب أن يكون 15 رقمًا.");
+                ShowSection("المنشأة");
+                return;
+            }
+            if (s.VatEnabled && s.VatRate <= 0) { Ui.Warn(this, "اكتب نسبة الضريبة."); ShowSection("الضريبة"); return; }
+
+            if (Ui.Run(this, () => new SettingsRepository().Save(s)))
+            {
+                Session.Settings = s;
+                DialogResult = DialogResult.OK;
+                Close();
+            }
+        }
+
+        // =====================================================================
+        // الأزرار
+        // =====================================================================
+
+        private void PickLogo()
+        {
+            using (var dialog = new OpenFileDialog())
+            {
+                dialog.Filter = "صور|*.png;*.jpg;*.jpeg;*.bmp";
+                if (dialog.ShowDialog(this) != DialogResult.OK) return;
+
+                Ui.Run(this, () =>
+                {
+                    // ننسخ الشعار لمجلد البرنامج حتى لا يضيع إذا حُذف الملف الأصلي
+                    string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ParkingSystem");
+                    Directory.CreateDirectory(folder);
+                    string target = Path.Combine(folder, "logo" + DateTime.Now.ToString("yyyyMMddHHmmss") + Path.GetExtension(dialog.FileName));
+                    File.Copy(dialog.FileName, target, true);
+                    logoPath = target;
+                    SetLogoPreview(ThermalPrinter.LoadImage(target));
+                });
+            }
+        }
+
+        private void SetLogoPreview(Image image)
+        {
+            Image old = picLogo.Image;
+            picLogo.Image = image;
+            if (old != null) old.Dispose();
+        }
+
+        private void TestPrint()
+        {
+            AppSettings s = ReadValues();
+            DateTime now = DateTime.Now;
+            var ticket = new Ticket
+            {
+                Id = 1, PlateNumber = "1234 أ ب ج", VehicleType = VehicleTypes.All[0],
+                EntryTime = now.AddMinutes(-152), ExitTime = now, PaymentMethod = PaymentMethods.Cash,
+                EntryUserName = Session.CurrentUser.FullName, ExitUserName = Session.CurrentUser.FullName
+            };
+            FeeResult fee = PricingCalculator.Calculate(ticket.EntryTime, now, s.ToPricingRules(), false, false);
+            Ui.Run(this, () => ThermalPrinter.Print(ReceiptBuilder.ExitInvoice(ticket, fee, s), s, "إيصال تجريبي"));
+        }
+
+        private void BackupNow()
+        {
+            string path = null;
+            if (Ui.Run(this, () => { path = new BackupRepository().Backup(txtBackupFolder.Text.Trim()); }))
+            {
+                Ui.Run(this, () => new SettingsRepository().SaveValue("BackupFolder", txtBackupFolder.Text.Trim()));
+                Session.Settings.BackupFolder = txtBackupFolder.Text.Trim();
+                Ui.Info(this, "تم إنشاء النسخة الاحتياطية:\n" + path);
+            }
+        }
+
+        private void RestoreBackup()
+        {
+            using (var dialog = new OpenFileDialog())
+            {
+                dialog.Filter = "نسخ احتياطية|*.bak";
+                dialog.InitialDirectory = txtBackupFolder.Text;
+                if (dialog.ShowDialog(this) != DialogResult.OK) return;
+
+                if (!Ui.Confirm(this, "سيتم استبدال كل البيانات الحالية بالنسخة المختارة.\nهل أنت متأكد؟")) return;
+
+                if (Ui.Run(this, () => new BackupRepository().Restore(dialog.FileName)))
+                {
+                    Ui.Info(this, "تمت الاستعادة بنجاح. سيُعاد تشغيل البرنامج الآن.");
+                    Application.Restart();
+                    Environment.Exit(0);
+                }
+            }
+        }
+    }
+}
