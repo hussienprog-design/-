@@ -174,9 +174,24 @@ namespace ParkingSystem.Core.Services
             }
         }
 
+        /// <summary>
+        /// يوحّد كتابة رمز الجهاز: يحوّل الأرقام العربية (٣) إلى (3)، ويحذف المسافات،
+        /// ويضيف الشرطات إذا كُتب الرمز بدونها (3F2A91BC0D447E10 ← 3F2A-91BC-0D44-7E10).
+        /// </summary>
         public static string NormalizeMachineCode(string code)
         {
-            return (code ?? "").Trim().ToUpperInvariant();
+            var sb = new StringBuilder();
+            foreach (char c in code ?? "")
+            {
+                char ch = c;
+                if (ch >= '\u0660' && ch <= '\u0669') ch = (char)('0' + (ch - '\u0660'));
+                if (ch >= '\u06F0' && ch <= '\u06F9') ch = (char)('0' + (ch - '\u06F0'));
+                if (char.IsWhiteSpace(ch) || ch == '-' || ch == '\u200F' || ch == '\u200E') continue;
+                sb.Append(char.ToUpperInvariant(ch));
+            }
+            string text = sb.ToString();
+            if (text.Length != 16) return text;
+            return text.Substring(0, 4) + "-" + text.Substring(4, 4) + "-" + text.Substring(8, 4) + "-" + text.Substring(12, 4);
         }
 
         // ------------------------------------------------------------------

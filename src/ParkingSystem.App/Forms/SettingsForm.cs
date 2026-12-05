@@ -278,8 +278,16 @@ namespace ParkingSystem.App.Forms
                 UpdateLicenseLabel();
             };
 
+            RoundButton btnCopy = Ui.Secondary("نسخ رمز الجهاز");
+            btnCopy.Click += (s, e) =>
+            {
+                Clipboard.SetText(Session.MachineCode);
+                Ui.Info(this, "تم نسخ رمز الجهاز:\n" + Session.MachineCode + "\n\nأرسله لشركة نقرة عند التجديد.");
+            };
+
             Ui.AddField(f, "الحالة", lblLicense);
             Ui.AddField(f, "رمز الجهاز", txtMachine);
+            Ui.AddField(f, "", btnCopy);
             Ui.AddField(f, "", btnActivate);
             UpdateLicenseLabel();
             return card;

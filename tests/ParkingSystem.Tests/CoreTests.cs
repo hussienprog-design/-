@@ -316,6 +316,14 @@ namespace ParkingSystem.Tests
         }
 
         [Fact]
+        public void MachineCode_IsNormalized()
+        {
+            Assert.Equal("3F2A-91BC-0D44-7E10", LicenseKey.NormalizeMachineCode(" 3f2a-91bc-0d44-7e10 "));
+            Assert.Equal("3F2A-91BC-0D44-7E10", LicenseKey.NormalizeMachineCode("3F2A91BC0D447E10"));
+            Assert.Equal("3F2A-91BC-0D44-7E10", LicenseKey.NormalizeMachineCode("٣F2A-٩١BC-٠D44-٧E١٠"));
+        }
+
+        [Fact]
         public void ClockMovedBack_UsesLastRunDate()
         {
             Assert.Equal(new DateTime(2026, 12, 20), LicenseStatus.EffectiveToday(new DateTime(2026, 12, 1), "2026-12-20"));
