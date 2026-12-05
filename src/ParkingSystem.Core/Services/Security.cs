@@ -56,10 +56,14 @@ namespace ParkingSystem.Core.Services
 
         private static byte[] Derive(string password, byte[] salt, int iterations)
         {
+#if NET6_0_OR_GREATER
+            return Rfc2898DeriveBytes.Pbkdf2(password, salt, iterations, HashAlgorithmName.SHA256, HashSize);
+#else
             using (var pbkdf2 = new Rfc2898DeriveBytes(password, salt, iterations, HashAlgorithmName.SHA256))
             {
                 return pbkdf2.GetBytes(HashSize);
             }
+#endif
         }
 
         /// <summary>مقارنة بزمن ثابت حتى لا يمكن تخمين البصمة من سرعة المقارنة.</summary>

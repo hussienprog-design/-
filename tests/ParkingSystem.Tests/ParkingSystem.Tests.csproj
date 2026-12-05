@@ -2,7 +2,7 @@
 
   <!-- اختبارات تلقائية للحسابات والمنطق. شغّلها من Visual Studio: Test > Run All Tests -->
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>disable</Nullable>
     <IsPackable>false</IsPackable>

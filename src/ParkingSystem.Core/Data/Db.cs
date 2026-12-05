@@ -20,7 +20,7 @@ namespace ParkingSystem.Core.Data
         public static string ConnectionString { get; set; }
 
         public const string DefaultConnectionString =
-            @"Server=(localdb)\MSSQLLocalDB;Database=ParkingDB;Trusted_Connection=True;TrustServerCertificate=True;Connect Timeout=60";
+            "Server=localhost;Database=ParkingDB;Trusted_Connection=True;TrustServerCertificate=True;Connect Timeout=60";
 
         /// <summary>ينشئ Parameter. القيمة null تتحول تلقائيًا إلى DBNull.</summary>
         public static SqlParameter P(string name, object value)

@@ -74,8 +74,8 @@ namespace ParkingSystem.App
                 Ui.Error(null,
                     "تعذر الاتصال بقاعدة البيانات.\n\n" + ex.Message + "\n\n" +
                     "تأكد من:\n" +
-                    "1) تثبيت SQL Server LocalDB (يأتي مع Visual Studio ضمن \"Data storage and processing\").\n" +
-                    "2) أو عدّل ملف connection.txt بجانب البرنامج ليشير إلى SQL Server لديك.");
+                    "1) أن خدمة SQL Server تعمل على هذا الجهاز.\n" +
+                    "2) أن ملف connection.txt بجانب البرنامج يشير إلى SQL Server الصحيح.");
                 return false;
             }
             finally

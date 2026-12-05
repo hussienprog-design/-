@@ -3,7 +3,7 @@
   <!-- برنامج الواجهة (Windows Forms). هذا هو مشروع التشغيل (Startup Project). -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
     <RootNamespace>ParkingSystem.App</RootNamespace>
     <AssemblyName>ParkingSystem</AssemblyName>
