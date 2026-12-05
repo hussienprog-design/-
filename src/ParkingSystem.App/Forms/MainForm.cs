@@ -129,7 +129,10 @@ namespace ParkingSystem.App.Forms
             Label unusedCaption;
             tiles.Controls.Add(Tile(out lblAvailable, out unusedCaption, "موقف متاح", Theme.Brand));
             tiles.Controls.Add(Tile(out lblClock, out lblDate, "", Theme.Ink));
-            tiles.Controls.Add(Tile(out lblUser, out unusedCaption, Roles.ToArabic(Session.CurrentUser.Role), Theme.Ink));
+            Panel userTile = Tile(out lblUser, out unusedCaption, Roles.ToArabic(Session.CurrentUser.Role), Theme.Ink);
+            userTile.Width = 210;
+            lblUser.Font = Theme.Font(13, true); // الأسماء أطول من الأرقام
+            tiles.Controls.Add(userTile);
             header.Controls.Add(tiles, 2, 0);
             return header;
         }
@@ -144,7 +147,7 @@ namespace ParkingSystem.App.Forms
             value = new Label
             {
                 Dock = DockStyle.Fill, Font = Theme.Font(17, true), ForeColor = valueColor,
-                TextAlign = ContentAlignment.MiddleCenter, Text = "-"
+                TextAlign = ContentAlignment.MiddleCenter, Text = "-", AutoEllipsis = true
             };
             var cap = new Label
             {
