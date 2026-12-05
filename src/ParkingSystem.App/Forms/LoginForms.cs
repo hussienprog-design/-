@@ -21,7 +21,7 @@ namespace ParkingSystem.App.Forms
             Padding = new Padding(0);
             BackColor = Color.White;
 
-            // عمودان: يمين نموذج الدخول، يسار صورة عدن باركنج
+            // عمودان: يمين نموذج الدخول، يسار صورة النظام
             var root = Ui.Table(2, 1);
             root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 436));
@@ -40,7 +40,7 @@ namespace ParkingSystem.App.Forms
             var formArea = new Panel { Dock = DockStyle.Fill, Padding = new Padding(56, 48, 56, 32), Margin = new Padding(0), BackColor = Color.White };
             root.Controls.Add(formArea, 0, 0);
 
-            var layout = Ui.Table(1, 8);
+            var layout = Ui.Table(1, 9);
             layout.AutoScroll = true;
             formArea.Controls.Add(layout);
 
@@ -69,7 +69,11 @@ namespace ParkingSystem.App.Forms
             layout.Controls.Add(txtPassword, 0, 5);
             layout.Controls.Add(btnLogin, 0, 6);
             layout.Controls.Add(license, 0, 7);
-            for (int i = 0; i < 8; i++) layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+            Label copyright = Ui.Label(Brand.Copyright, 10, false, Theme.Muted);
+            copyright.Margin = new Padding(4, 28, 4, 4);
+            layout.Controls.Add(copyright, 0, 8);
+            for (int i = 0; i < 9; i++) layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
             Shown += (s, e) => txtUsername.Focus();
         }

@@ -75,7 +75,7 @@ namespace ParkingSystem.Core.Data
             AppSettings settings = settingsRepo.Load();
 
             // الاسم الافتراضي القديم يتحول إلى الاسم الجديد (لا يغيّر اسمًا كتبه العميل بنفسه)
-            if (settings.BusinessName == "مواقف السيارات")
+            if (settings.BusinessName == "مواقف السيارات" || settings.BusinessName == "عدن باركنج")
                 settingsRepo.SaveValue("BusinessName", new AppSettings().BusinessName);
 
             if (string.IsNullOrWhiteSpace(settings.InstallDate))

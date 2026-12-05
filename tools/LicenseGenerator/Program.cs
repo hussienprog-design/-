@@ -17,7 +17,7 @@ namespace LicenseGenerator
         {
             Console.OutputEncoding = Encoding.UTF8;
             Console.InputEncoding = Encoding.UTF8;
-            Console.WriteLine("=== مولد مفاتيح نظام موقف السيارات ===");
+            Console.WriteLine("=== مولد مفاتيح نظام مواقف لشركة نقرة ===");
             Console.WriteLine();
 
             while (true)

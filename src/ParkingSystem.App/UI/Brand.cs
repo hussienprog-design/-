@@ -6,15 +6,22 @@ using System.Reflection;
 namespace ParkingSystem.App.UI
 {
     /// <summary>
-    /// هوية "عدن باركنج": الاسم والشعار والصور المضمّنة داخل البرنامج.
+    /// هوية "نظام مواقف لشركة نقرة": الاسم والحقوق والشعار والصور المضمّنة داخل البرنامج.
     /// الصور موجودة في مجلد Resources، وملفات التصميم الأصلية (SVG) في assets/brand.
     ///
     /// كل دالة ترجع نسخة جديدة من الصورة، فيمكن التخلص منها (Dispose) بأمان.
     /// </summary>
     public static class Brand
     {
-        public const string ProductName = "عدن باركنج";
-        public const string ProductNameEnglish = "ADEN PARKING";
+        public const string ProductName = "نظام مواقف لشركة نقرة";
+        public const string ProductNameEnglish = "NAQRA PARKING";
+        public const string CompanyName = "شركة نقرة";
+
+        /// <summary>نص حقوق الملكية (يظهر في شاشة الدخول وأسفل الشاشة الرئيسية).</summary>
+        public static string Copyright
+        {
+            get { return "© " + DateTime.Today.Year + " " + CompanyName + " - جميع الحقوق محفوظة"; }
+        }
 
         /// <summary>الشعار الملون (للشاشات).</summary>
         public static Image CreateLogo() { return LoadImage("logo.png"); }

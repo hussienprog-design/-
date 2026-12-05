@@ -68,10 +68,18 @@ namespace ParkingSystem.App.Forms
             root.Controls.Add(BuildMenu(), 0, 1);
             root.Controls.Add(BuildBody(), 0, 2);
 
+            // شريط الحالة: آخر عملية يمين، وحقوق الملكية يسار
+            var statusBar = Ui.Table(2, 1);
+            statusBar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            statusBar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             lblStatus = Ui.Label("جاهز", 12, true, Theme.Muted);
             lblStatus.Dock = DockStyle.Fill;
             lblStatus.AutoSize = false;
-            root.Controls.Add(lblStatus, 0, 3);
+            statusBar.Controls.Add(lblStatus, 0, 0);
+            Label copyright = Ui.Label(Brand.Copyright, 10, false, Theme.Muted);
+            copyright.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            statusBar.Controls.Add(copyright, 1, 0);
+            root.Controls.Add(statusBar, 0, 3);
 
             clockTimer.Interval = 1000;
             clockTimer.Tick += (s, e) => OnClockTick();
@@ -94,7 +102,7 @@ namespace ParkingSystem.App.Forms
             // الشعار واسم المنشأة (يمين)
             var brand = Ui.Row();
             brand.WrapContents = false;
-            // شعار العميل إذا رفعه من الإعدادات، وإلا شعار عدن باركنج
+            // شعار العميل إذا رفعه من الإعدادات، وإلا شعار النظام
             Image logo = ThermalPrinter.LoadImage(Session.Settings.LogoPath) ?? Brand.CreateLogo();
             brand.Controls.Add(new PictureBox
             {
@@ -228,24 +236,42 @@ namespace ParkingSystem.App.Forms
             var card = new CardPanel { Dock = DockStyle.Fill, Padding = new Padding(22, 12, 22, 8) };
             var t = Ui.Table(1, 3);
             t.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            t.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            t.RowStyles.Add(new RowStyle(SizeType.Absolute, 78));
             t.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
             t.Controls.Add(Ui.Label("اكتب رقم اللوحة أو امسح رمز التذكرة", 13, true), 0, 0);
 
-            txtPlate = new TextBox
+            // خانة اللوحة بشكل كبسولة: إطار دائري الأطراف وبداخله مربع نص بدون حدود
+            var pill = new CardPanel
             {
                 Dock = DockStyle.Fill,
+                Radius = 200,                 // أكبر من نصف الارتفاع = أطراف دائرية كاملة
+                BackColor = Theme.Field,
+                BorderColor = Theme.Brand,
+                Padding = new Padding(36, 0, 36, 0),
+                Margin = new Padding(4, 4, 4, 6),
+                Cursor = Cursors.IBeam
+            };
+            txtPlate = new TextBox
+            {
                 Font = Theme.Font(26, true),
                 BackColor = Theme.Field,
                 ForeColor = Theme.Ink,
-                BorderStyle = BorderStyle.FixedSingle,
+                BorderStyle = BorderStyle.None,
                 TextAlign = HorizontalAlignment.Center,
-                MaxLength = 20,
-                Margin = new Padding(4, 4, 4, 6)
+                MaxLength = 20
             };
+            pill.Controls.Add(txtPlate);
+            // نوسّط مربع النص عموديًا داخل الكبسولة كلما تغير حجمها
+            pill.Resize += (s, e) =>
+            {
+                txtPlate.Width = pill.ClientSize.Width - pill.Padding.Horizontal;
+                txtPlate.Left = pill.Padding.Left;
+                txtPlate.Top = (pill.ClientSize.Height - txtPlate.Height) / 2;
+            };
+            pill.Click += (s, e) => txtPlate.Focus();
             txtPlate.KeyDown += OnPlateKeyDown;
-            t.Controls.Add(txtPlate, 0, 1);
+            t.Controls.Add(pill, 0, 1);
 
             var types = Ui.Row();
             types.Controls.Add(Ui.Label("نوع المركبة:", 12, false, Theme.Muted));

@@ -10,7 +10,7 @@ namespace ParkingSystem.Core.Models
     public class AppSettings
     {
         // ---------- بيانات المنشأة ----------
-        public string BusinessName { get; set; } = "عدن باركنج";
+        public string BusinessName { get; set; } = "شركة نقرة";
         public string BusinessPhone { get; set; } = "";
         public string BusinessAddress { get; set; } = "";
         public string VatNumber { get; set; } = "";

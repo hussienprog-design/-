@@ -1,16 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="840" height="1080" viewBox="0 0 840 1080">
   <rect width="840" height="1080" fill="#0F5C43"/>
   <!-- الشعار -->
-  <g transform="translate(320 120) scale(0.39)">
+  <g transform="translate(320 90) scale(0.39)">
     <rect width="512" height="512" rx="116" fill="#FFFFFF"/>
     <path fill="#0F5C43" fill-rule="evenodd"
-      d="M150 96 H306 A106 106 0 0 1 306 308 H230 V392 A14 14 0 0 1 216 406 H164 A14 14 0 0 1 150 392 Z
-         M230 166 V238 H300 A36 36 0 0 0 300 166 Z"/>
-    <path d="M40 452 q46 -34 92 0 t92 0 t92 0 t92 0 t92 0" fill="none" stroke="#E8A33D" stroke-width="26" stroke-linecap="round"/>
+      d="M136 84 H292 A106 106 0 0 1 292 296 H216 V400 A14 14 0 0 1 202 414 H150 A14 14 0 0 1 136 400 Z
+         M216 154 V226 H286 A36 36 0 0 0 286 154 Z"/>
+    <g stroke="#E8A33D" stroke-width="16" stroke-linecap="round">
+      <line x1="300" y1="318" x2="282" y2="300"/>
+      <line x1="330" y1="304" x2="330" y2="278"/>
+      <line x1="286" y1="348" x2="260" y2="348"/>
+    </g>
+    <path d="M318 330 L318 466 L350 436 L374 486 L402 474 L378 424 L420 424 Z"
+          fill="#E8A33D" stroke="#FFFFFF" stroke-width="8" stroke-linejoin="round"/>
   </g>
-  <text x="420" y="455" text-anchor="middle" font-family="Noto Kufi Arabic" font-weight="700" font-size="84" fill="#FFFFFF">عدن باركنج</text>
-  <text x="420" y="525" text-anchor="middle" font-family="Noto Sans" font-weight="700" font-size="30" letter-spacing="12" fill="#BFE0D1">ADEN PARKING</text>
-  <text x="420" y="600" text-anchor="middle" font-family="Noto Sans Arabic" font-size="32" fill="#E3F1EA">نظام إدارة مواقف السيارات</text>
+  <text x="420" y="410" text-anchor="middle" font-family="Noto Kufi Arabic" font-weight="700" font-size="78" fill="#FFFFFF">نظام مواقف</text>
+  <text x="420" y="500" text-anchor="middle" font-family="Noto Kufi Arabic" font-weight="700" font-size="50" fill="#E8A33D">لشركة نقرة</text>
+  <text x="420" y="580" text-anchor="middle" font-family="Noto Sans" font-weight="700" font-size="28" letter-spacing="12" fill="#BFE0D1">NAQRA PARKING</text>
   <!-- ساحة مواقف من الأعلى -->
   <rect y="700" width="840" height="380" fill="#0B4633"/>
   <g stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="6">

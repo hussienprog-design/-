@@ -9,6 +9,8 @@
     <RootNamespace>ParkingSystem.Core</RootNamespace>
     <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>disable</Nullable>
+    <Company>شركة نقرة</Company>
+    <Copyright>© شركة نقرة - جميع الحقوق محفوظة</Copyright>
   </PropertyGroup>
 
   <ItemGroup>

@@ -466,7 +466,7 @@ namespace ParkingSystem.App.Forms
         private void SetLogoPreview(Image image)
         {
             Image old = picLogo.Image;
-            picLogo.Image = image ?? Brand.CreateLogo(); // بدون شعار خاص = شعار عدن باركنج
+            picLogo.Image = image ?? Brand.CreateLogo(); // بدون شعار خاص = شعار النظام
             if (old != null) old.Dispose();
         }
 
