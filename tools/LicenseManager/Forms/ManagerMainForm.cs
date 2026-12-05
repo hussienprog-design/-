@@ -147,10 +147,10 @@ namespace LicenseManager.Forms
                     else if (st == "ينتهي قريبًا") { soon++; active++; }
                     else if (st == "منتهي") expired++;
                 }
-                lblTotal.Text = customers.Count.ToString();
-                lblActive.Text = active.ToString();
-                lblSoon.Text = soon.ToString();
-                lblExpired.Text = expired.ToString();
+                lblTotal.Text = Count(customers.Count);
+                lblActive.Text = Count(active);
+                lblSoon.Text = Count(soon);
+                lblExpired.Text = Count(expired);
                 lblIncome.Text = Fmt.Money(ManagerData.IncomeThisMonth());
             });
             ApplyFilter();
@@ -159,6 +159,12 @@ namespace LicenseManager.Forms
                 int index = shown.FindIndex(c => c.Id == selectedId.Value);
                 if (index >= 0) gridCustomers.CurrentCell = gridCustomers.Rows[index].Cells[0];
             }
+        }
+
+        /// <summary>الصفر بالأرقام العربية (٠) يشبه النقطة، فنكتب "لا يوجد" بدلًا منه.</summary>
+        private static string Count(int n)
+        {
+            return n == 0 ? "لا يوجد" : n.ToString();
         }
 
         private void ApplyFilter()
