@@ -228,13 +228,15 @@ namespace LicenseManager.Forms
         public KeysForm(bool firstRun)
         {
             Text = "مفاتيح التوقيع";
-            SetFixedSize(680, 600);
+            SetFixedSize(760, 760);
             StartPosition = FormStartPosition.CenterScreen;
             Padding = new Padding(20);
 
-            var card = new CardPanel { Dock = DockStyle.Fill };
+            var card = new CardPanel { Dock = DockStyle.Fill, AutoScroll = true };
             Controls.Add(card);
             var stack = Ui.Table(1, 7);
+            stack.Dock = DockStyle.Top;
+            stack.AutoSize = true;
             card.Controls.Add(stack);
 
             Label explain = Ui.Label(
@@ -242,7 +244,7 @@ namespace LicenseManager.Forms
                 "لأنك إذا فقدته لن تستطيع تجديد اشتراكات العملاء الحاليين.\n\n" +
                 "المفتاح العام: يوضع داخل برنامج المواقف ليتحقق من المفاتيح. اضغط \"حفظ في مشروع البرنامج\" ثم أعد بناء البرنامج.",
                 11, false, Theme.Ink);
-            explain.MaximumSize = new Size(600, 0);
+            explain.MaximumSize = new Size(680, 0);
 
             lblState = Ui.Label("", 12, true);
             txtPublic = new TextBox
