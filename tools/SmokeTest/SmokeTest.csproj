@@ -4,9 +4,7 @@
     فحص شامل للنظام على SQL Server حقيقي (بدون واجهة).
     ينشئ قاعدة بيانات تجريبية منفصلة (ParkingDB_SmokeTest)، يجرب كل العمليات، ثم يحذفها.
     لا يلمس قاعدة البيانات الحقيقية ParkingDB أبدًا.
-
-    التشغيل:  dotnet run --project tools/SmokeTest
-    أو لخادم آخر: dotnet run --project tools/SmokeTest -- "Server=.\SQLEXPRESS"
+    طريقة التشغيل مكتوبة في ملف README.
   -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
