@@ -220,7 +220,57 @@ namespace SmokeTest
             Check("سجل الورديات المقفلة", () =>
                 Expect(accounting.GetClosedShifts(DateTime.Today, DateTime.Today.AddDays(1)).Count == 1, "لم تظهر الوردية"));
 
-            // ---------------- 10) النسخ الاحتياطي ----------------
+            // ---------------- 10) إيجار المواقف والتصاريح ----------------
+            Check("رفض إيجار موقف بدون رقم الموقف", () => ExpectThrows(() =>
+                accounting.AddSubscription(SubscriptionTypes.Rental, "555 RNT", "مستأجر", "", DateTime.Today,
+                                           DateTime.Today.AddMonths(1), 300m, PaymentMethods.Cash, "", null)));
+            Check("إيجار موقف ثابت يحجز موقفًا من المتاح", () =>
+            {
+                int before = parking.GetAvailableSpaces();
+                Subscription rent = accounting.AddSubscription(SubscriptionTypes.Rental, "555rnt", "مستأجر الفحص", "",
+                    DateTime.Today, DateTime.Today.AddMonths(1).AddDays(-1), 300m, PaymentMethods.Card, "A1", "موقف أمامي");
+                Expect(rent.SubscriptionType == SubscriptionTypes.Rental && rent.SpotNumber == "A1", "لم يُحفظ النوع أو رقم الموقف");
+                Expect(parking.GetAvailableSpaces() == before - 1, "المتاح لم ينقص: " + parking.GetAvailableSpaces());
+            });
+            Check("المستأجر يدخل حتى لو الموقف ممتلئ، ويخرج بدون رسوم", () =>
+            {
+                int original = Session.Settings.Capacity;
+                Session.Settings.Capacity = 1;   // الموقف الوحيد محجوز للمستأجر
+                try
+                {
+                    Expect(parking.GetAvailableSpaces() == 0, "المتاح يجب أن يكون صفرًا");
+                    ExpectThrows(() => parking.RegisterEntry("3 FULL", VehicleTypes.All[0]));
+                    Ticket rt = parking.RegisterEntry("555 RNT", VehicleTypes.All[0]);
+                    FeeResult fee = parking.CalculateFee(rt, DateTime.Now.AddHours(3), false);
+                    Expect(fee.IsSubscriber && fee.SubscriptionType == SubscriptionTypes.Rental && fee.Total == 0m, "المستأجر يجب ألا يدفع");
+                    Ticket closed = parking.CompleteExit(rt, fee, PaymentMethods.Cash, false);
+                    Expect(closed.PaymentMethod == PaymentMethods.Subscription, "طريقة الدفع: " + closed.PaymentMethod);
+                }
+                finally
+                {
+                    Session.Settings.Capacity = original;
+                }
+            });
+            Check("تصريح مجاني لزبون", () =>
+            {
+                Subscription permit = accounting.AddSubscription(SubscriptionTypes.Permit, "888 PRM", "زبون", "", DateTime.Today,
+                                                                 DateTime.Today.AddDays(2), 0m, PaymentMethods.Cash, null, "ضيف المدير");
+                Expect(permit.Amount == 0m && permit.PaymentMethod == PaymentMethods.Free, "التصريح المجاني: " + permit.PaymentMethod);
+                Ticket pt = parking.RegisterEntry("888PRM", VehicleTypes.All[0]);
+                FeeResult fee = parking.CalculateFee(pt, DateTime.Now.AddHours(5), false);
+                Expect(fee.Total == 0m && fee.SubscriptionType == SubscriptionTypes.Permit, "صاحب التصريح يجب ألا يدفع");
+                parking.CompleteExit(pt, fee, PaymentMethods.Cash, false);
+                Expect(ReceiptBuilder.SubscriptionReceipt(permit, Session.Settings).Count > 5, "إيصال التصريح فارغ");
+            });
+            Check("فاتورة نقدية فيها المدفوع والباقي", () =>
+            {
+                Ticket last = new TicketRepository().GetById(t1.Id);
+                FeeResult fee = PricingCalculator.Calculate(last.EntryTime, last.ExitTime.Value, Session.Settings.ToPricingRules(), false, false);
+                List<ReceiptLine> lines = ReceiptBuilder.ExitInvoice(last, fee, Session.Settings, 20m);
+                Expect(lines.Exists(l => l.Text == "الباقي" && l.Value.StartsWith("5.00")), "سطر الباقي غير صحيح");
+            });
+
+            // ---------------- 11) النسخ الاحتياطي ----------------
             string backupFile = null;
             Check("نسخة احتياطية في المجلد الافتراضي لـ SQL Server", () =>
             {

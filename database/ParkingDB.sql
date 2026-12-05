@@ -125,3 +125,13 @@ BEGIN
     CREATE INDEX IX_Subscriptions_Plate ON dbo.Subscriptions(PlateNumber, EndDate);
 END
 GO
+
+/* ---------- 7) تحديث: أنواع الاشتراكات (اشتراك / إيجار موقف / تصريح) ---------- */
+IF COL_LENGTH(N'dbo.Subscriptions', N'SubscriptionType') IS NULL
+BEGIN
+    ALTER TABLE dbo.Subscriptions ADD
+        SubscriptionType NVARCHAR(20)  NOT NULL CONSTRAINT DF_Subscriptions_Type DEFAULT N'Monthly', -- Monthly / Rental / Permit
+        SpotNumber       NVARCHAR(20)  NULL,                                                         -- رقم الموقف المؤجَّر
+        Notes            NVARCHAR(200) NULL;
+END
+GO

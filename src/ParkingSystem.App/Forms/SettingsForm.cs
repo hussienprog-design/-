@@ -28,7 +28,7 @@ namespace ParkingSystem.App.Forms
         private string logoPath;
 
         // الأسعار
-        private NumericUpDown numCapacity, numFirstHour, numExtraHour, numDailyMax, numGrace, numLostFee, numMonthly;
+        private NumericUpDown numCapacity, numFirstHour, numExtraHour, numDailyMax, numGrace, numLostFee, numMonthly, numRental;
 
         // الضريبة
         private CheckBox chkVatEnabled, chkIncludeVat;
@@ -189,7 +189,8 @@ namespace ParkingSystem.App.Forms
             numDailyMax = Ui.Number(0, 100000, 2);
             numGrace = Ui.Number(0, 1440, 0);
             numLostFee = Ui.Number(0, 100000, 2);
-            numMonthly = Ui.Number(0, 1000000, 2);
+            numMonthly = Ui.Number(0, 1000000000m, 2);
+            numRental = Ui.Number(0, 1000000000m, 2);
 
             Ui.AddField(f, "السعة الكلية (عدد المواقف)", numCapacity);
             Ui.AddField(f, "سعر أول ساعة (ر.ي)", numFirstHour);
@@ -198,6 +199,7 @@ namespace ParkingSystem.App.Forms
             Ui.AddField(f, "فترة السماح (دقيقة)", numGrace);
             Ui.AddField(f, "غرامة فقدان التذكرة (ر.ي)", numLostFee);
             Ui.AddField(f, "سعر الاشتراك الشهري (ر.ي)", numMonthly);
+            Ui.AddField(f, "إيجار الموقف الثابت شهريًا (ر.ي)", numRental);
             return card;
         }
 
@@ -344,6 +346,7 @@ namespace ParkingSystem.App.Forms
             numGrace.Value = Clamp(numGrace, s.GraceMinutes);
             numLostFee.Value = Clamp(numLostFee, s.LostTicketFee);
             numMonthly.Value = Clamp(numMonthly, s.SubscriptionMonthlyPrice);
+            numRental.Value = Clamp(numRental, s.RentalMonthlyPrice);
 
             chkVatEnabled.Checked = s.VatEnabled;
             numVatRate.Value = Clamp(numVatRate, s.VatRate);
@@ -396,6 +399,7 @@ namespace ParkingSystem.App.Forms
                 GraceMinutes = (int)numGrace.Value,
                 LostTicketFee = numLostFee.Value,
                 SubscriptionMonthlyPrice = numMonthly.Value,
+                RentalMonthlyPrice = numRental.Value,
 
                 VatEnabled = chkVatEnabled.Checked,
                 VatRate = numVatRate.Value,

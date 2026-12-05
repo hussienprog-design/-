@@ -299,7 +299,7 @@ namespace ParkingSystem.Core.Data
     {
         private const string SelectColumns =
             @"SELECT Id, PlateNumber, CustomerName, Phone, StartDate, EndDate, Subtotal, VatAmount, Amount,
-                     PaymentMethod, CreatedAt, UserId, ShiftId
+                     PaymentMethod, CreatedAt, UserId, ShiftId, SubscriptionType, SpotNumber, Notes
               FROM dbo.Subscriptions ";
 
         public const string SelectAllSql = SelectColumns + "ORDER BY EndDate DESC, Id DESC";
@@ -309,9 +309,21 @@ namespace ParkingSystem.Core.Data
 
         public const string InsertSql =
             @"INSERT INTO dbo.Subscriptions
-                  (PlateNumber, CustomerName, Phone, StartDate, EndDate, Subtotal, VatAmount, Amount, PaymentMethod, UserId, ShiftId)
+                  (PlateNumber, CustomerName, Phone, StartDate, EndDate, Subtotal, VatAmount, Amount, PaymentMethod,
+                   UserId, ShiftId, SubscriptionType, SpotNumber, Notes)
               OUTPUT INSERTED.Id
-              VALUES (@plate, @name, @phone, @start, @end, @subtotal, @vat, @amount, @method, @userId, @shiftId)";
+              VALUES (@plate, @name, @phone, @start, @end, @subtotal, @vat, @amount, @method,
+                      @userId, @shiftId, @type, @spot, @notes)";
+
+        /// <summary>
+        /// عدد المواقف المؤجَّرة السارية التي سيارتها غير موجودة الآن (الموقف محجوز وفاضي).
+        /// تُخصم من المواقف المتاحة حتى لا يأخذها زائر عادي.
+        /// </summary>
+        public const string CountReservedEmptyRentalsSql =
+            @"SELECT COUNT(DISTINCT s.PlateNumber)
+              FROM dbo.Subscriptions s
+              WHERE s.SubscriptionType = N'Rental' AND s.StartDate <= @day AND s.EndDate >= @day
+                AND NOT EXISTS (SELECT 1 FROM dbo.Tickets t WHERE t.PlateNumber = s.PlateNumber AND t.ExitTime IS NULL)";
 
         public List<Subscription> GetAll()
         {
@@ -336,7 +348,15 @@ namespace ParkingSystem.Core.Data
                 Db.P("@amount", s.Amount),
                 Db.P("@method", s.PaymentMethod),
                 Db.P("@userId", s.UserId),
-                Db.P("@shiftId", s.ShiftId)));
+                Db.P("@shiftId", s.ShiftId),
+                Db.P("@type", s.SubscriptionType ?? SubscriptionTypes.Monthly),
+                Db.P("@spot", string.IsNullOrWhiteSpace(s.SpotNumber) ? null : s.SpotNumber),
+                Db.P("@notes", string.IsNullOrWhiteSpace(s.Notes) ? null : s.Notes)));
+        }
+
+        public int CountReservedEmptyRentals(DateTime day)
+        {
+            return Db.ScalarInt(CountReservedEmptyRentalsSql, Db.P("@day", day.Date));
         }
 
         private static Subscription Map(SqlDataReader r)
@@ -355,7 +375,10 @@ namespace ParkingSystem.Core.Data
                 PaymentMethod = Db.GetString(r, "PaymentMethod"),
                 CreatedAt = Db.GetDateTime(r, "CreatedAt"),
                 UserId = Db.GetInt(r, "UserId"),
-                ShiftId = Db.GetNullableInt(r, "ShiftId")
+                ShiftId = Db.GetNullableInt(r, "ShiftId"),
+                SubscriptionType = Db.GetString(r, "SubscriptionType") ?? SubscriptionTypes.Monthly,
+                SpotNumber = Db.GetString(r, "SpotNumber"),
+                Notes = Db.GetString(r, "Notes")
             };
         }
     }

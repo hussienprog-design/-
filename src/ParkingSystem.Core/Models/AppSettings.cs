@@ -25,6 +25,7 @@ namespace ParkingSystem.Core.Models
         public int GraceMinutes { get; set; } = 10;          // دقائق مجانية في البداية
         public decimal LostTicketFee { get; set; } = 50m;
         public decimal SubscriptionMonthlyPrice { get; set; } = 250m;
+        public decimal RentalMonthlyPrice { get; set; } = 300m;     // إيجار موقف ثابت شهريًا
 
         // ---------- الضريبة ----------
         public bool VatEnabled { get; set; } = true;
@@ -90,6 +91,7 @@ namespace ParkingSystem.Core.Models
         public decimal VatAmount { get; set; }
         public decimal Total { get; set; }         // المطلوب من العميل
         public bool IsSubscriber { get; set; }
+        public string SubscriptionType { get; set; }   // نوع الاشتراك إذا كان مشتركًا
         public bool WithinGracePeriod { get; set; }
 
         /// <summary>المدة بصيغة مقروءة، مثل: 2 ساعة 32 دقيقة</summary>

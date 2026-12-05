@@ -215,7 +215,7 @@ namespace ParkingSystem.Tests
         {
             List<string> batches = DatabaseInitializer.SplitBatches(DatabaseInitializer.ReadEmbeddedScript());
 
-            Assert.Equal(6, batches.Count);
+            Assert.Equal(7, batches.Count);
             foreach (string b in batches) Assert.DoesNotContain("\nGO", b);
         }
     }

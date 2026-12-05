@@ -399,86 +399,155 @@ namespace ParkingSystem.App.Forms
         }
     }
 
-    /// <summary>الاشتراكات الشهرية: المشترك يدخل ويخرج بدون رسوم طوال مدة الاشتراك.</summary>
+    /// <summary>
+    /// الاشتراكات بأنواعها الثلاثة (كلها دخول وخروج بدون رسوم طوال المدة):
+    ///   اشتراك شهري: يوقف في أي موقف فاضي.
+    ///   إيجار موقف: موقف ثابت محجوز للعميل برقمه، ولا يُحسب من المواقف المتاحة.
+    ///   تصريح: لزبون أو ضيف لمدة محددة (مجاني غالبًا).
+    /// </summary>
     public class SubscriptionsForm : BaseForm
     {
         private readonly AccountingService accounting = new AccountingService();
         private readonly DataGridView grid;
-        private readonly TextBox txtPlate, txtName, txtPhone;
+        private readonly TextBox txtPlate, txtName, txtPhone, txtSpot, txtNotes;
         private readonly DateTimePicker dtStart;
-        private readonly NumericUpDown numMonths, numPrice;
-        private readonly ComboBox cmbPayment;
-        private readonly Label lblEnd;
+        private readonly NumericUpDown numDuration, numPrice;
+        private readonly ComboBox cmbUnit, cmbPayment;
+        private readonly Label lblEnd, lblHeading, lblSpot;
+        private readonly List<RoundButton> typeChips = new List<RoundButton>();
+        private string selectedType = SubscriptionTypes.Monthly;
 
         public SubscriptionsForm()
         {
-            Text = "الاشتراكات الشهرية";
-            SetFixedSize(1220, 660);
+            Text = "الاشتراكات والإيجارات والتصاريح";
+            SetFixedSize(1260, 720);
             Padding = new Padding(20);
 
             var root = Ui.Table(2, 1);
             root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));  // الجدول
-            root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 540)); // نموذج الإضافة
+            root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 560)); // نموذج الإضافة
             Controls.Add(root);
 
             var listCard = new CardPanel { Dock = DockStyle.Fill };
             grid = Ui.Grid();
-            grid.Columns.Add(Ui.Column("Plate", "اللوحة", 90));
-            grid.Columns.Add(Ui.Column("Name", "العميل", 110));
-            grid.Columns.Add(Ui.Column("Phone", "الجوال", 90));
-            grid.Columns.Add(Ui.Column("From", "من", 80));
-            grid.Columns.Add(Ui.Column("To", "إلى", 80));
-            grid.Columns.Add(Ui.Column("Amount", "المبلغ", 70));
-            grid.Columns.Add(Ui.Column("Status", "الحالة", 60));
+            grid.Columns.Add(Ui.Column("Type", "النوع", 80));
+            grid.Columns.Add(Ui.Column("Plate", "اللوحة", 80));
+            grid.Columns.Add(Ui.Column("Name", "العميل", 100));
+            grid.Columns.Add(Ui.Column("Spot", "الموقف", 50));
+            grid.Columns.Add(Ui.Column("To", "حتى", 75));
+            grid.Columns.Add(Ui.Column("Amount", "المبلغ", 65));
+            grid.Columns.Add(Ui.Column("Status", "الحالة", 55));
             listCard.Controls.Add(grid);
             root.Controls.Add(listCard, 0, 0);
 
-            var formCard = new CardPanel { Dock = DockStyle.Fill, AutoScroll = true };
-            var stack = Ui.Table(1, 3);
+            var formCard = new CardPanel { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(22, 16, 22, 16) };
+            var stack = Ui.Table(1, 4);
             stack.Dock = DockStyle.Top;
             stack.AutoSize = true;
+
+            // نوع الاشتراك: كبسولات
+            var chips = Ui.Row();
+            chips.WrapContents = false;
+            foreach (string type in SubscriptionTypes.All)
+            {
+                RoundButton chip = Ui.Button(SubscriptionTypes.ToArabic(type), Theme.Chip, Theme.Ink, 11);
+                chip.Radius = 100;
+                chip.Height = 40;
+                chip.Width += 16;
+                chip.Margin = new Padding(4, 2, 4, 8);
+                chip.Tag = type;
+                string value = type;
+                chip.Click += (s, e) => SelectType(value);
+                typeChips.Add(chip);
+                chips.Controls.Add(chip);
+            }
+
+            lblHeading = Ui.Heading("اشتراك جديد");
 
             TableLayoutPanel f = Ui.FormGrid(140);
             txtPlate = Ui.TextBox(15);
             txtName = Ui.TextBox();
             txtPhone = Ui.TextBox();
+            txtSpot = Ui.TextBox();
             dtStart = new DateTimePicker { Format = DateTimePickerFormat.Short, Font = Theme.Font(12), Dock = DockStyle.Fill, Margin = new Padding(4, 4, 4, 8) };
-            numMonths = Ui.Number(1, 24, 0);
-            numMonths.Value = 1;
+            numDuration = Ui.Number(1, 365, 0);
+            numDuration.Value = 1;
+            cmbUnit = Ui.Combo("شهر", "يوم");
+            var durationRow = Ui.Table(2, 1);
+            durationRow.AutoSize = true;
+            durationRow.Dock = DockStyle.Fill;
+            durationRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            durationRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            durationRow.Controls.Add(numDuration, 0, 0);
+            durationRow.Controls.Add(cmbUnit, 1, 0);
             lblEnd = Ui.Label("", 12, true);
-            numPrice = Ui.Number(0, 1000000, 2);
+            numPrice = Ui.Number(0, 1000000000m, 2);
             cmbPayment = Ui.Combo("نقدي", "بطاقة");
+            txtNotes = Ui.TextBox();
 
             dtStart.ValueChanged += (s, e) => UpdateEnd();
-            numMonths.ValueChanged += (s, e) => { UpdateEnd(); UpdatePrice(); };
+            numDuration.ValueChanged += (s, e) => { UpdateEnd(); UpdatePrice(); };
+            cmbUnit.SelectedIndexChanged += (s, e) => { UpdateEnd(); UpdatePrice(); };
 
             Ui.AddField(f, "رقم اللوحة", txtPlate);
             Ui.AddField(f, "اسم العميل", txtName);
             Ui.AddField(f, "الجوال", txtPhone);
+            Ui.AddField(f, "رقم الموقف المؤجَّر", txtSpot);
+            lblSpot = (Label)f.GetControlFromPosition(0, f.RowCount - 1);
             Ui.AddField(f, "تاريخ البداية", dtStart);
-            Ui.AddField(f, "عدد الأشهر", numMonths);
+            Ui.AddField(f, "المدة", durationRow);
             Ui.AddField(f, "ينتهي في", lblEnd);
-            Ui.AddField(f, "المبلغ (ر.ي)", numPrice);
+            Ui.AddField(f, "المبلغ (" + Fmt.Currency + ")", numPrice);
             Ui.AddField(f, "طريقة الدفع", cmbPayment);
+            Ui.AddField(f, "ملاحظات", txtNotes);
 
             RoundButton btnSave = Ui.Primary("حفظ وطباعة الإيصال");
             btnSave.Click += (s, e) => Save();
 
-            stack.Controls.Add(Ui.Heading("اشتراك جديد"), 0, 0);
-            stack.Controls.Add(f, 0, 1);
-            stack.Controls.Add(btnSave, 0, 2);
-            for (int i = 0; i < 3; i++) stack.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            stack.Controls.Add(chips, 0, 0);
+            stack.Controls.Add(lblHeading, 0, 1);
+            stack.Controls.Add(f, 0, 2);
+            stack.Controls.Add(btnSave, 0, 3);
+            for (int i = 0; i < 4; i++) stack.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             formCard.Controls.Add(stack);
             root.Controls.Add(formCard, 1, 0);
 
-            UpdateEnd();
-            UpdatePrice();
+            SelectType(SubscriptionTypes.Monthly);
             Load += (s, e) => LoadList();
         }
 
+        private void SelectType(string type)
+        {
+            selectedType = type;
+            foreach (RoundButton chip in typeChips)
+            {
+                bool selected = (string)chip.Tag == type;
+                chip.BackColor = selected ? Theme.Brand : Theme.Chip;
+                chip.ForeColor = selected ? Color.White : Theme.Ink;
+                chip.Invalidate();
+            }
+
+            if (type == SubscriptionTypes.Rental) lblHeading.Text = "إيجار موقف ثابت";
+            else if (type == SubscriptionTypes.Permit) lblHeading.Text = "تصريح دخول لزبون";
+            else lblHeading.Text = "اشتراك شهري جديد";
+
+            // رقم الموقف يخص الإيجار فقط
+            txtSpot.Visible = type == SubscriptionTypes.Rental;
+            lblSpot.Visible = txtSpot.Visible;
+
+            // التصريح عادة لأيام، والاشتراك والإيجار بالأشهر
+            cmbUnit.SelectedIndex = type == SubscriptionTypes.Permit ? 1 : 0;
+            UpdateEnd();
+            UpdatePrice();
+        }
+
+        private bool IsDays { get { return cmbUnit.SelectedIndex == 1; } }
+
         private DateTime EndDate()
         {
-            return dtStart.Value.Date.AddMonths((int)numMonths.Value).AddDays(-1);
+            int n = (int)numDuration.Value;
+            DateTime start = dtStart.Value.Date;
+            return IsDays ? start.AddDays(n - 1) : start.AddMonths(n).AddDays(-1);
         }
 
         private void UpdateEnd()
@@ -486,10 +555,16 @@ namespace ParkingSystem.App.Forms
             lblEnd.Text = Fmt.Date(EndDate());
         }
 
+        /// <summary>السعر المقترح حسب النوع والمدة (يمكن تعديله يدويًا).</summary>
         private void UpdatePrice()
         {
-            decimal price = Session.Settings.SubscriptionMonthlyPrice * numMonths.Value;
-            numPrice.Value = Math.Min(numPrice.Maximum, price);
+            decimal monthly;
+            if (selectedType == SubscriptionTypes.Rental) monthly = Session.Settings.RentalMonthlyPrice;
+            else if (selectedType == SubscriptionTypes.Permit) monthly = 0m;
+            else monthly = Session.Settings.SubscriptionMonthlyPrice;
+
+            decimal price = IsDays ? PricingCalculator.Round(monthly / 30m * numDuration.Value) : monthly * numDuration.Value;
+            numPrice.Value = Math.Min(numPrice.Maximum, Math.Max(numPrice.Minimum, price));
         }
 
         private void LoadList()
@@ -500,8 +575,9 @@ namespace ParkingSystem.App.Forms
                 foreach (Subscription s in accounting.GetSubscriptions())
                 {
                     bool active = s.IsActiveOn(DateTime.Today);
-                    int i = grid.Rows.Add(s.PlateNumber, s.CustomerName, s.Phone, Fmt.Date(s.StartDate), Fmt.Date(s.EndDate),
-                                          Fmt.Number(s.Amount), active ? "ساري" : (s.StartDate > DateTime.Today ? "لم يبدأ" : "منتهي"));
+                    int i = grid.Rows.Add(SubscriptionTypes.ToArabic(s.SubscriptionType), s.PlateNumber, s.CustomerName,
+                                          s.SpotNumber, Fmt.Date(s.EndDate), Fmt.Number(s.Amount),
+                                          active ? "ساري" : (s.StartDate > DateTime.Today ? "لم يبدأ" : "منتهي"));
                     grid.Rows[i].Cells["Status"].Style.ForeColor = active ? Theme.Brand : Theme.Muted;
                 }
             });
@@ -513,24 +589,28 @@ namespace ParkingSystem.App.Forms
             Subscription sub = null;
             if (!Ui.Run(this, () =>
                 {
-                    sub = accounting.AddSubscription(txtPlate.Text, txtName.Text, txtPhone.Text,
-                                                     dtStart.Value.Date, EndDate(), numPrice.Value, method);
+                    sub = accounting.AddSubscription(selectedType, txtPlate.Text, txtName.Text, txtPhone.Text,
+                                                     dtStart.Value.Date, EndDate(), numPrice.Value, method,
+                                                     txtSpot.Text, txtNotes.Text);
                 }))
                 return;
 
             try
             {
-                ThermalPrinter.Print(ReceiptBuilder.SubscriptionReceipt(sub, Session.Settings), Session.Settings, "اشتراك " + sub.Id);
+                ThermalPrinter.Print(ReceiptBuilder.SubscriptionReceipt(sub, Session.Settings), Session.Settings,
+                                     SubscriptionTypes.ToArabic(sub.SubscriptionType) + " " + sub.Id);
             }
             catch (Exception ex)
             {
-                Ui.Warn(this, "تم حفظ الاشتراك، لكن تعذرت الطباعة:\n" + ex.Message);
+                Ui.Warn(this, "تم الحفظ، لكن تعذرت الطباعة:\n" + ex.Message);
             }
 
-            Ui.Info(this, "تم حفظ الاشتراك حتى " + Fmt.Date(sub.EndDate) + ".");
+            Ui.Info(this, "تم حفظ " + SubscriptionTypes.ToArabic(sub.SubscriptionType) + " حتى " + Fmt.Date(sub.EndDate) + ".");
             txtPlate.Clear();
             txtName.Clear();
             txtPhone.Clear();
+            txtSpot.Clear();
+            txtNotes.Clear();
             LoadList();
         }
     }

@@ -83,6 +83,7 @@ namespace ParkingSystem.Core.Data
                 { "GraceMinutes", s.GraceMinutes.ToString(Inv) },
                 { "LostTicketFee", s.LostTicketFee.ToString(Inv) },
                 { "SubscriptionMonthlyPrice", s.SubscriptionMonthlyPrice.ToString(Inv) },
+                { "RentalMonthlyPrice", s.RentalMonthlyPrice.ToString(Inv) },
 
                 { "VatEnabled", s.VatEnabled ? "1" : "0" },
                 { "VatRate", s.VatRate.ToString(Inv) },
@@ -123,6 +124,7 @@ namespace ParkingSystem.Core.Data
                 GraceMinutes = Int(v, "GraceMinutes", d.GraceMinutes),
                 LostTicketFee = Dec(v, "LostTicketFee", d.LostTicketFee),
                 SubscriptionMonthlyPrice = Dec(v, "SubscriptionMonthlyPrice", d.SubscriptionMonthlyPrice),
+                RentalMonthlyPrice = Dec(v, "RentalMonthlyPrice", d.RentalMonthlyPrice),
 
                 VatEnabled = Bool(v, "VatEnabled", d.VatEnabled),
                 VatRate = Dec(v, "VatRate", d.VatRate),

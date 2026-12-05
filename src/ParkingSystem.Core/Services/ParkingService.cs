@@ -23,10 +23,14 @@ namespace ParkingSystem.Core.Services
         private readonly TicketRepository tickets = new TicketRepository();
         private readonly SubscriptionRepository subscriptions = new SubscriptionRepository();
 
-        /// <summary>عدد المواقف المتاحة الآن = السعة - المركبات داخل الموقف.</summary>
+        /// <summary>
+        /// عدد المواقف المتاحة الآن =
+        ///   السعة - المركبات داخل الموقف - المواقف المؤجَّرة المحجوزة (سيارتها غير موجودة حاليًا).
+        /// </summary>
         public int GetAvailableSpaces()
         {
-            int available = Session.Settings.Capacity - tickets.CountInside();
+            int available = Session.Settings.Capacity - tickets.CountInside()
+                            - subscriptions.CountReservedEmptyRentals(DateTime.Today);
             return available < 0 ? 0 : available;
         }
 
@@ -49,7 +53,10 @@ namespace ParkingSystem.Core.Services
             if (existing != null)
                 throw new BusinessException("هذه المركبة مسجلة داخل الموقف بالفعل (تذكرة #" + existing.Id + ").");
 
-            if (GetAvailableSpaces() <= 0)
+            // مستأجر الموقف له مكان محجوز، فيدخل حتى لو كان الموقف ممتلئًا
+            Subscription sub = subscriptions.GetActive(plate, DateTime.Today);
+            bool hasReservedSpot = sub != null && sub.SubscriptionType == SubscriptionTypes.Rental;
+            if (!hasReservedSpot && GetAvailableSpaces() <= 0)
                 throw new BusinessException("الموقف ممتلئ، لا توجد مواقف متاحة.");
 
             int id;
@@ -102,9 +109,11 @@ namespace ParkingSystem.Core.Services
         /// <summary>حساب المبلغ قبل الخروج (بدون حفظ شيء).</summary>
         public FeeResult CalculateFee(Ticket ticket, DateTime exitTime, bool lostTicket)
         {
-            bool isSubscriber = GetActiveSubscription(ticket.PlateNumber, exitTime) != null;
-            return PricingCalculator.Calculate(ticket.EntryTime, exitTime, Session.Settings.ToPricingRules(),
-                                               lostTicket, isSubscriber);
+            Subscription sub = GetActiveSubscription(ticket.PlateNumber, exitTime);
+            FeeResult fee = PricingCalculator.Calculate(ticket.EntryTime, exitTime, Session.Settings.ToPricingRules(),
+                                                        lostTicket, sub != null);
+            if (sub != null) fee.SubscriptionType = sub.SubscriptionType;
+            return fee;
         }
 
         /// <summary>
@@ -277,18 +286,33 @@ namespace ParkingSystem.Core.Services
             return subscriptions.GetAll();
         }
 
-        /// <summary>إضافة اشتراك جديد. المبلغ يُفصل إلى (قبل الضريبة + الضريبة) حسب الإعدادات.</summary>
+        /// <summary>
+        /// إضافة اشتراك أو إيجار موقف أو تصريح. المبلغ يُفصل إلى (قبل الضريبة + الضريبة) حسب الإعدادات.
+        /// إذا كان المبلغ صفرًا (مثل تصريح مجاني) تُحفظ طريقة الدفع "مجاني".
+        /// </summary>
         public Subscription AddSubscription(string plateInput, string customerName, string phone,
                                             DateTime start, DateTime end, decimal price, string paymentMethod)
         {
+            return AddSubscription(SubscriptionTypes.Monthly, plateInput, customerName, phone, start, end,
+                                   price, paymentMethod, null, null);
+        }
+
+        public Subscription AddSubscription(string type, string plateInput, string customerName, string phone,
+                                            DateTime start, DateTime end, decimal price, string paymentMethod,
+                                            string spotNumber, string notes)
+        {
+            if (Array.IndexOf(SubscriptionTypes.All, type) < 0) type = SubscriptionTypes.Monthly;
+            if (price == 0) paymentMethod = PaymentMethods.Free;
             string plate = PlateHelper.Normalize(plateInput);
             if (!PlateHelper.IsValid(plate)) throw new BusinessException("اكتب رقم اللوحة بشكل صحيح.");
             customerName = (customerName ?? "").Trim();
             if (customerName.Length == 0) throw new BusinessException("اكتب اسم العميل.");
             if (end.Date < start.Date) throw new BusinessException("تاريخ النهاية يجب أن يكون بعد تاريخ البداية.");
             if (price < 0) throw new BusinessException("المبلغ لا يمكن أن يكون سالبًا.");
-            if (paymentMethod != PaymentMethods.Cash && paymentMethod != PaymentMethods.Card)
+            if (paymentMethod != PaymentMethods.Cash && paymentMethod != PaymentMethods.Card && paymentMethod != PaymentMethods.Free)
                 throw new BusinessException("اختر طريقة الدفع.");
+            if (type == SubscriptionTypes.Rental && string.IsNullOrWhiteSpace(spotNumber))
+                throw new BusinessException("اكتب رقم الموقف المؤجَّر.");
 
             decimal subtotal, vat, total;
             PricingCalculator.SplitVat(price, Session.Settings.ToPricingRules(), out subtotal, out vat, out total);
@@ -306,7 +330,10 @@ namespace ParkingSystem.Core.Services
                 PaymentMethod = paymentMethod,
                 CreatedAt = DateTime.Now,
                 UserId = Session.CurrentUser.Id,
-                ShiftId = Session.ShiftId
+                ShiftId = Session.ShiftId,
+                SubscriptionType = type,
+                SpotNumber = (spotNumber ?? "").Trim(),
+                Notes = (notes ?? "").Trim()
             };
             s.Id = subscriptions.Add(s);
             return s;

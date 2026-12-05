@@ -62,11 +62,12 @@ namespace ParkingSystem.Core.Data
               UNION ALL
 
               SELECT s.CreatedAt, N'إيراد',
-                     N'اشتراك - ' + s.CustomerName + N' - ' + s.PlateNumber,
+                     CASE s.SubscriptionType WHEN N'Rental' THEN N'إيجار موقف - ' WHEN N'Permit' THEN N'تصريح - ' ELSE N'اشتراك - ' END
+                     + s.CustomerName + N' - ' + s.PlateNumber,
                      s.PaymentMethod, s.Amount, u.FullName
               FROM dbo.Subscriptions s
               LEFT JOIN dbo.Users u ON u.Id = s.UserId
-              WHERE s.CreatedAt >= @from AND s.CreatedAt < @to
+              WHERE s.CreatedAt >= @from AND s.CreatedAt < @to AND s.Amount > 0
 
               UNION ALL
 

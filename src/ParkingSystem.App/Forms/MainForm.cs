@@ -35,6 +35,8 @@ namespace ParkingSystem.App.Forms
         private Label lblPlate, lblEntry, lblExit, lblDuration, lblHours, lblParkingFee, lblLostFee, lblVat, lblTotal, lblNote;
         private CheckBox chkLost;
         private RoundButton btnCash, btnCard, btnFree;
+        private NumericUpDown numPaid;      // المبلغ المستلم من العميل نقدًا
+        private Label lblPaidCaption, lblChange;
 
         private Label lblStatus;
         private readonly Timer clockTimer = new Timer();
@@ -172,7 +174,7 @@ namespace ParkingSystem.App.Forms
             menu.AutoScroll = true; // في الشاشات الصغيرة يظهر شريط تمرير بدل اختفاء الأزرار
             menu.Padding = new Padding(0, 6, 0, 0);
 
-            AddMenuButton(menu, "الاشتراكات", () => OpenDialog(new SubscriptionsForm()));
+            AddMenuButton(menu, "الاشتراكات والتصاريح", () => OpenDialog(new SubscriptionsForm()));
             AddMenuButton(menu, "تسجيل مصروف", () => OpenDialog(new ExpenseForm()));
             AddMenuButton(menu, "إعادة طباعة F5", ReprintLast);
             if (Session.IsAdmin)
@@ -437,8 +439,32 @@ namespace ParkingSystem.App.Forms
             t.Controls.Add(totalCaption, 0, row);
             t.Controls.Add(lblTotal, 1, row);
 
+            // المبلغ المستلم والباقي (للدفع النقدي)
+            lblPaidCaption = Ui.Label("المبلغ المستلم من العميل", 13, true, Theme.Ink);
+            lblPaidCaption.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            numPaid = Ui.Number(0, 1000000000m, 2);
+            numPaid.Font = Theme.Font(20, true);
+            numPaid.ValueChanged += (s, e) => UpdateChange();
+            numPaid.KeyUp += (s, e) => UpdateChange();   // يحدّث الباقي أثناء الكتابة
+            numPaid.KeyDown += (s, e) =>
+            {
+                if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; CompleteExit(PaymentMethods.Cash); }
+            };
+            row = t.RowCount;
+            t.RowCount = row + 1;
+            t.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            t.Controls.Add(lblPaidCaption, 0, row);
+            t.Controls.Add(numPaid, 1, row);
+
+            lblChange = new Label
+            {
+                Dock = DockStyle.Fill, Height = 46, Font = Theme.Font(15, true),
+                TextAlign = ContentAlignment.MiddleCenter, Margin = new Padding(4, 2, 4, 6)
+            };
+            AddFullRow(t, lblChange);
+
             // أزرار الدفع
-            btnCash = Ui.Button("دفع نقدي", Theme.Ink, Color.White, 14);
+            btnCash = Ui.Button("دفع نقدي (Enter)", Theme.Ink, Color.White, 14);
             btnCash.Dock = DockStyle.Fill;
             btnCash.Height = 52;
             btnCash.Click += (s, e) => CompleteExit(PaymentMethods.Cash);
@@ -579,7 +605,13 @@ namespace ParkingSystem.App.Forms
             txtPlate.Text = ticket.PlateNumber;
             txtPlate.SelectAll();
 
-            if (pendingFee.Total > 0) btnCash.Focus(); else btnFree.Focus();
+            if (pendingFee.Total > 0)
+            {
+                // المؤشر في خانة المبلغ المستلم: يكتب الكاشير المبلغ ثم Enter
+                numPaid.Focus();
+                numPaid.Select(0, numPaid.Text.Length);
+            }
+            else btnFree.Focus();
         }
 
         private void RecalculatePending()
@@ -600,7 +632,7 @@ namespace ParkingSystem.App.Forms
             lblVat.Text = Fmt.Money(fee.VatAmount);
             lblTotal.Text = Fmt.Money(fee.Total);
 
-            if (fee.IsSubscriber) lblNote.Text = "مشترك - لا توجد رسوم";
+            if (fee.IsSubscriber) lblNote.Text = SubscriptionTypes.HolderText(fee.SubscriptionType);
             else if (fee.WithinGracePeriod) lblNote.Text = "ضمن فترة السماح - لا توجد رسوم";
             else lblNote.Text = "";
 
@@ -609,11 +641,31 @@ namespace ParkingSystem.App.Forms
             btnCash.Visible = needsPayment;
             btnCard.Visible = needsPayment;
             btnFree.Visible = !needsPayment;
+            lblPaidCaption.Visible = needsPayment;
+            numPaid.Visible = needsPayment;
+            lblChange.Visible = needsPayment;
+            numPaid.Value = 0;
+            UpdateChange();
         }
 
         private void CompleteExit(string paymentMethod)
         {
             if (pendingTicket == null || pendingFee == null) return;
+
+            // الدفع النقدي: المبلغ المستلم لازم يغطي المطلوب. صفر = دفع المبلغ بالضبط.
+            decimal? cashPaid = null;
+            if (paymentMethod == PaymentMethods.Cash && pendingFee.Total > 0)
+            {
+                decimal paid = PaidAmount();
+                if (paid > 0 && paid < pendingFee.Total)
+                {
+                    Ui.Warn(this, "المبلغ المستلم أقل من المطلوب.\nالمطلوب: " + Fmt.Money(pendingFee.Total) +
+                                  "\nالمستلم: " + Fmt.Money(paid));
+                    numPaid.Focus();
+                    return;
+                }
+                cashPaid = paid > 0 ? paid : pendingFee.Total;
+            }
 
             Ticket closed = null;
             Ticket ticket = pendingTicket;
@@ -621,13 +673,54 @@ namespace ParkingSystem.App.Forms
             bool lost = chkLost.Checked;
             if (!Ui.Run(this, () => { closed = parking.CompleteExit(ticket, fee, paymentMethod, lost); })) return;
 
-            SetStatus("تم خروج " + closed.PlateNumber + " - " + Fmt.Money(fee.Total) + " (" + PaymentMethods.ToArabic(closed.PaymentMethod) + ")", true);
+            string status = "تم خروج " + closed.PlateNumber + " - " + Fmt.Money(fee.Total) + " (" + PaymentMethods.ToArabic(closed.PaymentMethod) + ")";
+            if (cashPaid.HasValue && cashPaid.Value > fee.Total)
+                status += "  ·  الباقي للعميل: " + Fmt.Money(cashPaid.Value - fee.Total);
+            SetStatus(status, true);
             if (Session.Settings.AutoPrintExit)
-                PrintSafely(ReceiptBuilder.ExitInvoice(closed, fee, Session.Settings), "فاتورة " + closed.Id);
+                PrintSafely(ReceiptBuilder.ExitInvoice(closed, fee, Session.Settings, cashPaid), "فاتورة " + closed.Id);
 
             ClearPending();
             txtPlate.Clear();
             RefreshAll();
+        }
+
+        /// <summary>المبلغ المكتوب في خانة "المستلم" (يقرأ النص مباشرة حتى قبل خروج المؤشر من الخانة).</summary>
+        private decimal PaidAmount()
+        {
+            decimal value;
+            string text = numPaid.Text.Replace(",", "").Trim();
+            if (decimal.TryParse(text, System.Globalization.NumberStyles.Number,
+                                 System.Globalization.CultureInfo.CurrentCulture, out value) ||
+                decimal.TryParse(text, System.Globalization.NumberStyles.Number,
+                                 System.Globalization.CultureInfo.InvariantCulture, out value))
+                return value < 0 ? 0 : value;
+            return numPaid.Value;
+        }
+
+        /// <summary>يحسب الباقي للعميل ويعرضه بلون واضح.</summary>
+        private void UpdateChange()
+        {
+            if (pendingFee == null || lblChange == null) return;
+            decimal paid = PaidAmount();
+            if (paid <= 0)
+            {
+                lblChange.Text = "اكتب المبلغ المستلم لحساب الباقي";
+                lblChange.ForeColor = Theme.Muted;
+                lblChange.BackColor = Theme.Field;
+            }
+            else if (paid < pendingFee.Total)
+            {
+                lblChange.Text = "ناقص: " + Fmt.Money(pendingFee.Total - paid);
+                lblChange.ForeColor = Theme.Danger;
+                lblChange.BackColor = Theme.DangerLight;
+            }
+            else
+            {
+                lblChange.Text = "الباقي للعميل: " + Fmt.Money(paid - pendingFee.Total);
+                lblChange.ForeColor = Theme.BrandDark;
+                lblChange.BackColor = Theme.BrandLight;
+            }
         }
 
         private void ClearPending()

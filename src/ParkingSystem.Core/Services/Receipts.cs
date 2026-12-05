@@ -60,7 +60,8 @@ namespace ParkingSystem.Core.Services
             return lines;
         }
 
-        public static List<ReceiptLine> ExitInvoice(Ticket t, FeeResult fee, AppSettings s)
+        /// <param name="cashPaid">المبلغ الذي دفعه العميل نقدًا (لطباعة المدفوع والباقي)، أو null.</param>
+        public static List<ReceiptLine> ExitInvoice(Ticket t, FeeResult fee, AppSettings s, decimal? cashPaid = null)
         {
             bool withVat = s.VatEnabled && s.VatRate > 0;
             var lines = Header(s, withVat);
@@ -73,7 +74,7 @@ namespace ParkingSystem.Core.Services
             if (fee.BilledHours > 0) lines.Add(KV("الساعات المحتسبة", fee.BilledHours.ToString()));
             lines.Add(Line(ReceiptLineKind.Separator, ""));
 
-            if (fee.IsSubscriber) lines.Add(Line(ReceiptLineKind.Center, "مشترك - بدون رسوم"));
+            if (fee.IsSubscriber) lines.Add(Line(ReceiptLineKind.Center, SubscriptionTypes.HolderText(fee.SubscriptionType)));
             else if (fee.WithinGracePeriod) lines.Add(Line(ReceiptLineKind.Center, "ضمن فترة السماح - بدون رسوم"));
 
             lines.Add(KV("رسوم الوقوف", Fmt.Number(fee.ParkingFee)));
@@ -85,6 +86,11 @@ namespace ParkingSystem.Core.Services
             }
             lines.Add(new ReceiptLine(ReceiptLineKind.Total, "الإجمالي", Fmt.Money(fee.Total)));
             lines.Add(KV("طريقة الدفع", PaymentMethods.ToArabic(t.PaymentMethod)));
+            if (cashPaid.HasValue && cashPaid.Value > 0 && t.PaymentMethod == PaymentMethods.Cash)
+            {
+                lines.Add(KV("المدفوع", Fmt.Money(cashPaid.Value)));
+                lines.Add(KV("الباقي", Fmt.Money(cashPaid.Value - fee.Total)));
+            }
             lines.Add(KV("الكاشير", t.ExitUserName));
 
             if (withVat && s.PrintZatcaQr)
@@ -99,10 +105,12 @@ namespace ParkingSystem.Core.Services
         {
             bool withVat = s.VatEnabled && s.VatRate > 0;
             var lines = Header(s, withVat);
-            lines.Add(Line(ReceiptLineKind.Title, withVat ? "فاتورة ضريبية مبسطة - اشتراك" : "إيصال اشتراك"));
-            lines.Add(KV("رقم الاشتراك", "SUB-" + sub.Id.ToString("000000")));
+            string typeName = SubscriptionTypes.ToArabic(sub.SubscriptionType);
+            lines.Add(Line(ReceiptLineKind.Title, (withVat && sub.Amount > 0 ? "فاتورة ضريبية مبسطة - " : "إيصال ") + typeName));
+            lines.Add(KV("الرقم", "SUB-" + sub.Id.ToString("000000")));
             lines.Add(KV("العميل", sub.CustomerName));
             lines.Add(KV("اللوحة", sub.PlateNumber));
+            if (!string.IsNullOrWhiteSpace(sub.SpotNumber)) lines.Add(KV("رقم الموقف", sub.SpotNumber));
             lines.Add(KV("من", Fmt.Date(sub.StartDate)));
             lines.Add(KV("إلى", Fmt.Date(sub.EndDate)));
             lines.Add(Line(ReceiptLineKind.Separator, ""));
@@ -113,7 +121,8 @@ namespace ParkingSystem.Core.Services
             }
             lines.Add(new ReceiptLine(ReceiptLineKind.Total, "الإجمالي", Fmt.Money(sub.Amount)));
             lines.Add(KV("طريقة الدفع", PaymentMethods.ToArabic(sub.PaymentMethod)));
-            if (withVat && s.PrintZatcaQr)
+            if (!string.IsNullOrWhiteSpace(sub.Notes)) lines.Add(KV("ملاحظات", sub.Notes));
+            if (withVat && s.PrintZatcaQr && sub.Amount > 0)
             {
                 lines.Add(Line(ReceiptLineKind.Qr, ZatcaQr.Build(s.BusinessName, s.VatNumber, sub.CreatedAt, sub.Amount, sub.VatAmount)));
             }

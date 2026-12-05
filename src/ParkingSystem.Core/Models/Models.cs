@@ -37,6 +37,42 @@ namespace ParkingSystem.Core.Models
         }
     }
 
+    /// <summary>
+    /// أنواع الاشتراكات. كلها تعطي دخولًا وخروجًا بدون رسوم طوال المدة:
+    ///   Monthly: اشتراك شهري عادي (يوقف في أي موقف فاضي)
+    ///   Rental : إيجار موقف ثابت محجوز له (لا يُحسب من المواقف المتاحة حتى لو كان غائبًا)
+    ///   Permit : تصريح دخول لزبون أو ضيف (غالبًا مجاني)
+    /// </summary>
+    public static class SubscriptionTypes
+    {
+        public const string Monthly = "Monthly";
+        public const string Rental = "Rental";
+        public const string Permit = "Permit";
+
+        public static readonly string[] All = { Monthly, Rental, Permit };
+
+        public static string ToArabic(string type)
+        {
+            switch (type)
+            {
+                case Rental: return "إيجار موقف";
+                case Permit: return "تصريح";
+                default: return "اشتراك شهري";
+            }
+        }
+
+        /// <summary>وصف قصير يظهر في إيصال الخروج.</summary>
+        public static string HolderText(string type)
+        {
+            switch (type)
+            {
+                case Rental: return "مستأجر موقف - بدون رسوم";
+                case Permit: return "صاحب تصريح - بدون رسوم";
+                default: return "مشترك - بدون رسوم";
+            }
+        }
+    }
+
     /// <summary>أنواع المركبات المعروضة في شاشة البوابة.</summary>
     public static class VehicleTypes
     {
@@ -117,6 +153,9 @@ namespace ParkingSystem.Core.Models
         public DateTime CreatedAt { get; set; }
         public int UserId { get; set; }
         public int? ShiftId { get; set; }
+        public string SubscriptionType { get; set; } = SubscriptionTypes.Monthly;
+        public string SpotNumber { get; set; }
+        public string Notes { get; set; }
 
         public bool IsActiveOn(DateTime day)
         {
