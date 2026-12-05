@@ -47,9 +47,13 @@ namespace ParkingSystem.App.Forms
 
         public MainForm()
         {
-            Text = "نظام موقف السيارات - " + Session.Settings.BusinessName;
-            StartPosition = FormStartPosition.CenterScreen;
+            Text = Brand.ProductName + " - " + Session.Settings.BusinessName;
+
+            // الشاشة الرئيسية تملأ الشاشة دائمًا: نضبط حجمها على مساحة الشاشة ثم نكبّرها
+            StartPosition = FormStartPosition.Manual;
+            Bounds = Screen.PrimaryScreen.WorkingArea;
             WindowState = FormWindowState.Maximized;
+            Shown += (s, e) => { if (WindowState != FormWindowState.Maximized) WindowState = FormWindowState.Maximized; };
             MinimumSize = new Size(1150, 720);
             Padding = new Padding(20, 14, 20, 10);
 
@@ -90,22 +94,12 @@ namespace ParkingSystem.App.Forms
             // الشعار واسم المنشأة (يمين)
             var brand = Ui.Row();
             brand.WrapContents = false;
-            Image logo = ThermalPrinter.LoadImage(Session.Settings.LogoPath);
-            if (logo != null)
+            // شعار العميل إذا رفعه من الإعدادات، وإلا شعار عدن باركنج
+            Image logo = ThermalPrinter.LoadImage(Session.Settings.LogoPath) ?? Brand.CreateLogo();
+            brand.Controls.Add(new PictureBox
             {
-                brand.Controls.Add(new PictureBox
-                {
-                    Image = logo, Size = new Size(64, 64), SizeMode = PictureBoxSizeMode.Zoom, Margin = new Padding(4, 8, 4, 4)
-                });
-            }
-            else
-            {
-                brand.Controls.Add(new Label
-                {
-                    Text = "P", Size = new Size(64, 64), BackColor = Theme.Brand, ForeColor = Color.White,
-                    Font = Theme.Font(28, true), TextAlign = ContentAlignment.MiddleCenter, Margin = new Padding(4, 8, 4, 4)
-                });
-            }
+                Image = logo, Size = new Size(64, 64), SizeMode = PictureBoxSizeMode.Zoom, Margin = new Padding(4, 8, 4, 4)
+            });
             var names = Ui.Table(1, 2);
             names.AutoSize = true;
             names.Dock = DockStyle.None;

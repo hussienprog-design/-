@@ -150,7 +150,8 @@ namespace ParkingSystem.App.Printing
 
             foreach (ReceiptLine line in lines)
             {
-                if (line.Kind == ReceiptLineKind.Logo) images[line] = ThermalPrinter.LoadImage(line.Text);
+                if (line.Kind == ReceiptLineKind.Logo)
+                    images[line] = ThermalPrinter.LoadImage(line.Text) ?? UI.Brand.CreateMonoLogo();
                 if (line.Kind == ReceiptLineKind.Qr) images[line] = ThermalPrinter.CreateQrImage(line.Text);
             }
         }

@@ -14,61 +14,62 @@ namespace ParkingSystem.App.Forms
 
         public LoginForm()
         {
-            Text = "تسجيل الدخول - " + Session.Settings.BusinessName;
+            Text = Brand.ProductName + " - تسجيل الدخول";
+            SetFixedSize(940, 560);
             StartPosition = FormStartPosition.CenterScreen;
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            MaximizeBox = false;
             MinimizeBox = true;
-            ClientSize = new Size(460, 540);
-            Padding = new Padding(24);
+            Padding = new Padding(0);
+            BackColor = Color.White;
 
-            var card = new CardPanel { Dock = DockStyle.Fill, Padding = new Padding(32, 28, 32, 28) };
-            Controls.Add(card);
+            // عمودان: يمين نموذج الدخول، يسار صورة عدن باركنج
+            var root = Ui.Table(2, 1);
+            root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 436));
+            Controls.Add(root);
 
-            var layout = Ui.Table(1, 9);
-            layout.AutoScroll = true;
-            card.Controls.Add(layout);
-
-            var logo = new Label
+            var art = new PictureBox
             {
-                Text = "P",
-                Size = new Size(72, 72),
+                Dock = DockStyle.Fill,
+                Image = Brand.CreateLoginPanel(),
+                SizeMode = PictureBoxSizeMode.Zoom,
                 BackColor = Theme.Brand,
-                ForeColor = Color.White,
-                Font = Theme.Font(30, true),
-                TextAlign = ContentAlignment.MiddleCenter,
-                Anchor = AnchorStyles.None,
-                Margin = new Padding(0, 0, 0, 12)
+                Margin = new Padding(0)
             };
+            root.Controls.Add(art, 1, 0);
 
-            Label title = Ui.Label(Session.Settings.BusinessName, 18, true);
-            title.Anchor = AnchorStyles.None;
-            Label subtitle = Ui.Label("سجّل الدخول للمتابعة", 12, false, Theme.Muted);
-            subtitle.Anchor = AnchorStyles.None;
+            var formArea = new Panel { Dock = DockStyle.Fill, Padding = new Padding(56, 48, 56, 32), Margin = new Padding(0), BackColor = Color.White };
+            root.Controls.Add(formArea, 0, 0);
+
+            var layout = Ui.Table(1, 8);
+            layout.AutoScroll = true;
+            formArea.Controls.Add(layout);
+
+            Label welcome = Ui.Label("مرحبًا بك", 24, true);
+            Label place = Ui.Label(Session.Settings.BusinessName + "  ·  " + Session.Settings.GateName, 12, false, Theme.Muted);
+            place.Margin = new Padding(4, 0, 4, 24);
 
             txtUsername = Ui.TextBox(15);
             txtPassword = Ui.TextBox(15);
             txtPassword.UseSystemPasswordChar = true;
 
-            RoundButton btnLogin = Ui.Primary("دخول", 15);
+            RoundButton btnLogin = Ui.Primary("تسجيل الدخول", 15);
             btnLogin.Dock = DockStyle.Fill;
-            btnLogin.Height = 54;
+            btnLogin.Height = 56;
+            btnLogin.Margin = new Padding(4, 16, 4, 12);
             btnLogin.Click += (s, e) => DoLogin();
             AcceptButton = btnLogin;
 
             Label license = Ui.Label(Session.License == null ? "" : Session.License.Description, 10, false, Theme.Muted);
-            license.Anchor = AnchorStyles.None;
 
-            layout.Controls.Add(logo, 0, 0);
-            layout.Controls.Add(title, 0, 1);
-            layout.Controls.Add(subtitle, 0, 2);
-            layout.Controls.Add(Ui.Label("اسم المستخدم", 12, false, Theme.Muted), 0, 3);
-            layout.Controls.Add(txtUsername, 0, 4);
-            layout.Controls.Add(Ui.Label("كلمة المرور", 12, false, Theme.Muted), 0, 5);
-            layout.Controls.Add(txtPassword, 0, 6);
-            layout.Controls.Add(btnLogin, 0, 7);
-            layout.Controls.Add(license, 0, 8);
-            for (int i = 0; i < 9; i++) layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            layout.Controls.Add(welcome, 0, 0);
+            layout.Controls.Add(place, 0, 1);
+            layout.Controls.Add(Ui.Label("اسم المستخدم", 12, false, Theme.Muted), 0, 2);
+            layout.Controls.Add(txtUsername, 0, 3);
+            layout.Controls.Add(Ui.Label("كلمة المرور", 12, false, Theme.Muted), 0, 4);
+            layout.Controls.Add(txtPassword, 0, 5);
+            layout.Controls.Add(btnLogin, 0, 6);
+            layout.Controls.Add(license, 0, 7);
+            for (int i = 0; i < 8; i++) layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
             Shown += (s, e) => txtUsername.Focus();
         }

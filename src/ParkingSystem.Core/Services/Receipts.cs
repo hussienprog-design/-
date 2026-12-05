@@ -151,7 +151,8 @@ namespace ParkingSystem.Core.Services
         private static List<ReceiptLine> Header(AppSettings s, bool showVatNumber)
         {
             var lines = new List<ReceiptLine>();
-            if (s.PrintLogo && !string.IsNullOrWhiteSpace(s.LogoPath)) lines.Add(Line(ReceiptLineKind.Logo, s.LogoPath));
+            // مسار فارغ = شعار البرنامج الافتراضي
+            if (s.PrintLogo) lines.Add(Line(ReceiptLineKind.Logo, s.LogoPath ?? ""));
             lines.Add(Line(ReceiptLineKind.Title, s.BusinessName));
             if (!string.IsNullOrWhiteSpace(s.BusinessAddress)) lines.Add(Line(ReceiptLineKind.Center, s.BusinessAddress));
             if (!string.IsNullOrWhiteSpace(s.BusinessPhone)) lines.Add(Line(ReceiptLineKind.Center, s.BusinessPhone));

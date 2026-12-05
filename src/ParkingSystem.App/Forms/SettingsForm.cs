@@ -166,7 +166,7 @@ namespace ParkingSystem.App.Forms
             };
             RoundButton btnPick = Ui.Secondary("اختيار شعار");
             btnPick.Click += (s, e) => PickLogo();
-            RoundButton btnClear = Ui.Secondary("حذف الشعار");
+            RoundButton btnClear = Ui.Secondary("الشعار الافتراضي");
             btnClear.Click += (s, e) => { logoPath = ""; SetLogoPreview(null); };
             var logoRow = Ui.Row();
             logoRow.Controls.Add(picLogo);
@@ -466,7 +466,7 @@ namespace ParkingSystem.App.Forms
         private void SetLogoPreview(Image image)
         {
             Image old = picLogo.Image;
-            picLogo.Image = image;
+            picLogo.Image = image ?? Brand.CreateLogo(); // بدون شعار خاص = شعار عدن باركنج
             if (old != null) old.Dispose();
         }
 

@@ -328,6 +328,9 @@ namespace ParkingSystem.App.UI
             AutoScaleDimensions = new SizeF(96F, 96F);
             AutoScaleMode = AutoScaleMode.Dpi;
             KeyPreview = true;
+
+            // أيقونة عدن باركنج في أعلى كل نافذة وفي شريط المهام
+            try { Icon = Brand.CreateIcon() ?? Icon; } catch { /* نبقي الأيقونة الافتراضية */ }
         }
 
         /// <summary>

@@ -6,13 +6,14 @@
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
     <RootNamespace>ParkingSystem.App</RootNamespace>
-    <AssemblyName>ParkingSystem</AssemblyName>
+    <AssemblyName>AdenParking</AssemblyName>
+    <ApplicationIcon>Resources\app.ico</ApplicationIcon>
     <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>disable</Nullable>
     <!-- تحذيرات خاصة بمصمم النماذج لا تنطبق هنا لأن الواجهة مبنية بالكود -->
     <NoWarn>$(NoWarn);WFO1000;WFAC010</NoWarn>
     <Version>1.0.0</Version>
-    <Product>نظام موقف السيارات</Product>
+    <Product>عدن باركنج</Product>
   </PropertyGroup>
 
   <ItemGroup>
@@ -22,6 +23,14 @@
   <ItemGroup>
     <!-- مكتبة مجانية مفتوحة المصدر لتوليد رموز QR -->
     <PackageReference Include="QRCoder" Version="1.6.0" />
+  </ItemGroup>
+
+  <!-- الشعار والصور مضمّنة داخل البرنامج (ملفات التصميم الأصلية في assets/brand) -->
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\logo.png" LogicalName="Brand.logo.png" />
+    <EmbeddedResource Include="Resources\logo-mono.png" LogicalName="Brand.logo-mono.png" />
+    <EmbeddedResource Include="Resources\login-panel.png" LogicalName="Brand.login-panel.png" />
+    <EmbeddedResource Include="Resources\app.ico" LogicalName="Brand.app.ico" />
   </ItemGroup>
 
   <!-- ملف نص الاتصال يُنسخ بجانب البرنامج حتى يمكن تعديله بدون إعادة البناء -->

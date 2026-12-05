@@ -73,6 +73,11 @@ namespace ParkingSystem.Core.Data
 
             // تاريخ التثبيت يُستخدم لحساب الفترة التجريبية
             AppSettings settings = settingsRepo.Load();
+
+            // الاسم الافتراضي القديم يتحول إلى الاسم الجديد (لا يغيّر اسمًا كتبه العميل بنفسه)
+            if (settings.BusinessName == "مواقف السيارات")
+                settingsRepo.SaveValue("BusinessName", new AppSettings().BusinessName);
+
             if (string.IsNullOrWhiteSpace(settings.InstallDate))
             {
                 settingsRepo.SaveValue("InstallDate", DateTime.Today.ToString("yyyy-MM-dd"));
