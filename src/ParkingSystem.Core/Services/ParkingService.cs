@@ -128,7 +128,7 @@ namespace ParkingSystem.Core.Services
             else if (method != PaymentMethods.Cash && method != PaymentMethods.Card)
                 throw new BusinessException("اختر طريقة الدفع.");
 
-            bool ok = tickets.CompleteExit(ticket.Id, fee.ExitTime, fee.Subtotal, fee.VatAmount, fee.Total,
+            bool ok = tickets.CompleteExit(ticket.Id, fee.ExitTime, fee.Total,
                                            method, lostTicket, Session.CurrentUser.Id, Session.ShiftId);
             if (!ok)
                 throw new BusinessException("تم تسجيل خروج هذه المركبة مسبقًا.");
@@ -142,7 +142,7 @@ namespace ParkingSystem.Core.Services
             if (!Session.IsAdmin)
                 throw new BusinessException("إلغاء التذاكر من صلاحيات المدير فقط.");
 
-            bool ok = tickets.CompleteExit(ticket.Id, DateTime.Now, 0m, 0m, 0m, PaymentMethods.Cancelled, false,
+            bool ok = tickets.CompleteExit(ticket.Id, DateTime.Now, 0m, PaymentMethods.Cancelled, false,
                                            Session.CurrentUser.Id, Session.ShiftId);
             if (!ok)
                 throw new BusinessException("هذه التذكرة مغلقة بالفعل.");
@@ -287,7 +287,7 @@ namespace ParkingSystem.Core.Services
         }
 
         /// <summary>
-        /// إضافة اشتراك أو إيجار موقف أو تصريح. المبلغ يُفصل إلى (قبل الضريبة + الضريبة) حسب الإعدادات.
+        /// إضافة اشتراك أو إيجار موقف أو تصريح.
         /// إذا كان المبلغ صفرًا (مثل تصريح مجاني) تُحفظ طريقة الدفع "مجاني".
         /// </summary>
         public Subscription AddSubscription(string plateInput, string customerName, string phone,
@@ -314,8 +314,7 @@ namespace ParkingSystem.Core.Services
             if (type == SubscriptionTypes.Rental && string.IsNullOrWhiteSpace(spotNumber))
                 throw new BusinessException("اكتب رقم الموقف المؤجَّر.");
 
-            decimal subtotal, vat, total;
-            PricingCalculator.SplitVat(price, Session.Settings.ToPricingRules(), out subtotal, out vat, out total);
+            decimal total = PricingCalculator.Round(price);
 
             var s = new Subscription
             {
@@ -324,8 +323,6 @@ namespace ParkingSystem.Core.Services
                 Phone = (phone ?? "").Trim(),
                 StartDate = start.Date,
                 EndDate = end.Date,
-                Subtotal = subtotal,
-                VatAmount = vat,
                 Amount = total,
                 PaymentMethod = paymentMethod,
                 CreatedAt = DateTime.Now,

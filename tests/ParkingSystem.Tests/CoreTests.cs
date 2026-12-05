@@ -13,7 +13,7 @@ namespace ParkingSystem.Tests
     {
         private static readonly DateTime Entry = new DateTime(2026, 12, 4, 17, 40, 0);
 
-        // الإعدادات الافتراضية: 5 ر.ي أول ساعة، 5 لكل ساعة إضافية، حد يومي 40، سماح 10 دقائق، الضريبة 15% شاملة
+        // الإعدادات الافتراضية: 5 ر.ي أول ساعة، 5 لكل ساعة إضافية، حد يومي 40، سماح 10 دقائق
         private static PricingRules DefaultRules()
         {
             return new AppSettings().ToPricingRules();
@@ -27,8 +27,6 @@ namespace ParkingSystem.Tests
             Assert.Equal(152, r.TotalMinutes);
             Assert.Equal(3, r.BilledHours);
             Assert.Equal(15.00m, r.Total);
-            Assert.Equal(13.04m, r.Subtotal);
-            Assert.Equal(1.96m, r.VatAmount);
         }
 
         [Fact]
@@ -86,31 +84,6 @@ namespace ParkingSystem.Tests
         }
 
         [Fact]
-        public void VatAddedOnTop_WhenPricesExcludeVat()
-        {
-            PricingRules rules = DefaultRules();
-            rules.PricesIncludeVat = false;
-
-            FeeResult r = PricingCalculator.Calculate(Entry, Entry.AddMinutes(150), rules, false, false);
-
-            Assert.Equal(15.00m, r.Subtotal);
-            Assert.Equal(2.25m, r.VatAmount);
-            Assert.Equal(17.25m, r.Total);
-        }
-
-        [Fact]
-        public void NoVat_WhenVatDisabled()
-        {
-            PricingRules rules = DefaultRules();
-            rules.VatEnabled = false;
-
-            FeeResult r = PricingCalculator.Calculate(Entry, Entry.AddMinutes(150), rules, false, false);
-
-            Assert.Equal(0m, r.VatAmount);
-            Assert.Equal(15m, r.Total);
-        }
-
-        [Fact]
         public void NoDailyMax_WhenZero()
         {
             PricingRules rules = DefaultRules();
@@ -165,32 +138,6 @@ namespace ParkingSystem.Tests
         }
 
         [Fact]
-        public void ZatcaQr_HasCorrectTlvFields()
-        {
-            DateTime time = new DateTime(2026, 12, 4, 17, 12, 0, DateTimeKind.Utc);
-            string base64 = ZatcaQr.Build("مواقف", "300000000000003", time, 15m, 1.96m);
-            byte[] bytes = Convert.FromBase64String(base64);
-
-            var fields = new List<string>();
-            int i = 0;
-            while (i < bytes.Length)
-            {
-                int tag = bytes[i];
-                int len = bytes[i + 1];
-                Assert.Equal(fields.Count + 1, tag);
-                fields.Add(Encoding.UTF8.GetString(bytes, i + 2, len));
-                i += 2 + len;
-            }
-
-            Assert.Equal(5, fields.Count);
-            Assert.Equal("مواقف", fields[0]);
-            Assert.Equal("300000000000003", fields[1]);
-            Assert.Equal("2026-12-04T17:12:00Z", fields[2]);
-            Assert.Equal("15.00", fields[3]);
-            Assert.Equal("1.96", fields[4]);
-        }
-
-        [Fact]
         public void Csv_EscapesCommasAndQuotes()
         {
             Assert.Equal("abc", CsvExporter.Escape("abc"));
@@ -201,13 +148,13 @@ namespace ParkingSystem.Tests
         [Fact]
         public void Settings_RoundTripThroughDictionary()
         {
-            var original = new AppSettings { BusinessName = "اختبار", Capacity = 120, FirstHourPrice = 7.5m, VatEnabled = false };
+            var original = new AppSettings { BusinessName = "اختبار", Capacity = 120, FirstHourPrice = 7.5m, PrintLogo = false };
             AppSettings copy = SettingsRepository.FromDictionary(SettingsRepository.ToDictionary(original));
 
             Assert.Equal("اختبار", copy.BusinessName);
             Assert.Equal(120, copy.Capacity);
             Assert.Equal(7.5m, copy.FirstHourPrice);
-            Assert.False(copy.VatEnabled);
+            Assert.False(copy.PrintLogo);
         }
 
         [Fact]

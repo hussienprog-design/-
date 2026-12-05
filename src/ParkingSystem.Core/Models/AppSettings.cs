@@ -13,7 +13,6 @@ namespace ParkingSystem.Core.Models
         public string BusinessName { get; set; } = "شركة نقرة";
         public string BusinessPhone { get; set; } = "";
         public string BusinessAddress { get; set; } = "";
-        public string VatNumber { get; set; } = "";
         public string LogoPath { get; set; } = "";
         public string GateName { get; set; } = "البوابة الرئيسية";
 
@@ -27,18 +26,12 @@ namespace ParkingSystem.Core.Models
         public decimal SubscriptionMonthlyPrice { get; set; } = 250m;
         public decimal RentalMonthlyPrice { get; set; } = 300m;     // إيجار موقف ثابت شهريًا
 
-        // ---------- الضريبة ----------
-        public bool VatEnabled { get; set; } = true;
-        public decimal VatRate { get; set; } = 15m;          // نسبة مئوية
-        public bool PricesIncludeVat { get; set; } = true;   // هل الأسعار أعلاه شاملة الضريبة؟
-
         // ---------- الطابعة والإيصال ----------
         public string PrinterName { get; set; } = "";        // فارغ = الطابعة الافتراضية في ويندوز
         public int PaperWidthMm { get; set; } = 80;          // 80 أو 58
         public bool AutoPrintEntry { get; set; } = true;
         public bool AutoPrintExit { get; set; } = true;
         public bool PrintLogo { get; set; } = true;
-        public bool PrintZatcaQr { get; set; } = true;
         public bool PrintPreview { get; set; } = false;      // عرض معاينة بدل الطباعة (للتجربة)
         public string ReceiptFooter { get; set; } = "شكرًا لزيارتكم";
 
@@ -58,10 +51,7 @@ namespace ParkingSystem.Core.Models
                 ExtraHourPrice = ExtraHourPrice,
                 DailyMax = DailyMax,
                 GraceMinutes = GraceMinutes,
-                LostTicketFee = LostTicketFee,
-                VatEnabled = VatEnabled,
-                VatRate = VatRate,
-                PricesIncludeVat = PricesIncludeVat
+                LostTicketFee = LostTicketFee
             };
         }
     }
@@ -74,9 +64,6 @@ namespace ParkingSystem.Core.Models
         public decimal DailyMax { get; set; }
         public int GraceMinutes { get; set; }
         public decimal LostTicketFee { get; set; }
-        public bool VatEnabled { get; set; }
-        public decimal VatRate { get; set; }
-        public bool PricesIncludeVat { get; set; }
     }
 
     /// <summary>نتيجة حساب المبلغ عند خروج مركبة.</summary>
@@ -88,8 +75,6 @@ namespace ParkingSystem.Core.Models
         public int BilledHours { get; set; }
         public decimal ParkingFee { get; set; }    // رسوم الوقوف قبل غرامة الفقدان
         public decimal LostTicketFee { get; set; }
-        public decimal Subtotal { get; set; }      // قبل الضريبة
-        public decimal VatAmount { get; set; }
         public decimal Total { get; set; }         // المطلوب من العميل
         public bool IsSubscriber { get; set; }
         public string SubscriptionType { get; set; }   // نوع الاشتراك إذا كان مشتركًا

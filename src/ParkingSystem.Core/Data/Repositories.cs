@@ -6,6 +6,9 @@ using ParkingSystem.Core.Models;
 namespace ParkingSystem.Core.Data
 {
     // =====================================================================
+    // ملاحظة: عمودا Subtotal و VatAmount باقيان في الجدولين للتوافق مع البيانات القديمة،
+    // لكن النظام لم يعد يستخدم الضريبة: يُكتب فيهما (المبلغ) و (0).
+    // =====================================================================
     // كل Repository مسؤول عن جدول واحد: يحتوي جمل SQL الخاصة به ودوال بسيطة.
     // جمل SQL مكتوبة كثوابت (const) في أعلى كل كلاس ليسهل قراءتها ومراجعتها.
     // =====================================================================
@@ -180,7 +183,7 @@ namespace ParkingSystem.Core.Data
     public class TicketRepository
     {
         private const string SelectColumns =
-            @"SELECT t.Id, t.PlateNumber, t.VehicleType, t.EntryTime, t.ExitTime, t.Subtotal, t.VatAmount,
+            @"SELECT t.Id, t.PlateNumber, t.VehicleType, t.EntryTime, t.ExitTime,
                      t.Amount, t.PaymentMethod, t.IsLostTicket, t.EntryUserId, t.ExitUserId,
                      eu.FullName AS EntryUserName, xu.FullName AS ExitUserName
               FROM dbo.Tickets t
@@ -202,7 +205,7 @@ namespace ParkingSystem.Core.Data
 
         public const string CompleteExitSql =
             @"UPDATE dbo.Tickets
-              SET ExitTime = @exit, Subtotal = @subtotal, VatAmount = @vat, Amount = @amount,
+              SET ExitTime = @exit, Subtotal = @amount, VatAmount = 0, Amount = @amount,
                   PaymentMethod = @method, IsLostTicket = @lost, ExitUserId = @userId, ExitShiftId = @shiftId
               WHERE Id = @id AND ExitTime IS NULL";
 
@@ -237,13 +240,11 @@ namespace ParkingSystem.Core.Data
         }
 
         /// <summary>يسجل الخروج. يرجع false إذا كانت التذكرة مغلقة مسبقًا (مثلًا من بوابة أخرى).</summary>
-        public bool CompleteExit(int ticketId, DateTime exit, decimal subtotal, decimal vat, decimal amount,
+        public bool CompleteExit(int ticketId, DateTime exit, decimal amount,
                                  string paymentMethod, bool lost, int userId, int? shiftId)
         {
             int rows = Db.Execute(CompleteExitSql,
                 Db.P("@exit", exit),
-                Db.P("@subtotal", subtotal),
-                Db.P("@vat", vat),
                 Db.P("@amount", amount),
                 Db.P("@method", paymentMethod),
                 Db.P("@lost", lost),
@@ -262,8 +263,6 @@ namespace ParkingSystem.Core.Data
                 VehicleType = Db.GetString(r, "VehicleType"),
                 EntryTime = Db.GetDateTime(r, "EntryTime"),
                 ExitTime = Db.GetNullableDateTime(r, "ExitTime"),
-                Subtotal = Db.GetNullableDecimal(r, "Subtotal"),
-                VatAmount = Db.GetNullableDecimal(r, "VatAmount"),
                 Amount = Db.GetNullableDecimal(r, "Amount"),
                 PaymentMethod = Db.GetString(r, "PaymentMethod"),
                 IsLostTicket = Db.GetBool(r, "IsLostTicket"),
@@ -298,7 +297,7 @@ namespace ParkingSystem.Core.Data
     public class SubscriptionRepository
     {
         private const string SelectColumns =
-            @"SELECT Id, PlateNumber, CustomerName, Phone, StartDate, EndDate, Subtotal, VatAmount, Amount,
+            @"SELECT Id, PlateNumber, CustomerName, Phone, StartDate, EndDate, Amount,
                      PaymentMethod, CreatedAt, UserId, ShiftId, SubscriptionType, SpotNumber, Notes
               FROM dbo.Subscriptions ";
 
@@ -312,7 +311,7 @@ namespace ParkingSystem.Core.Data
                   (PlateNumber, CustomerName, Phone, StartDate, EndDate, Subtotal, VatAmount, Amount, PaymentMethod,
                    UserId, ShiftId, SubscriptionType, SpotNumber, Notes)
               OUTPUT INSERTED.Id
-              VALUES (@plate, @name, @phone, @start, @end, @subtotal, @vat, @amount, @method,
+              VALUES (@plate, @name, @phone, @start, @end, @amount, 0, @amount, @method,
                       @userId, @shiftId, @type, @spot, @notes)";
 
         /// <summary>
@@ -343,8 +342,6 @@ namespace ParkingSystem.Core.Data
                 Db.P("@phone", s.Phone),
                 Db.P("@start", s.StartDate.Date),
                 Db.P("@end", s.EndDate.Date),
-                Db.P("@subtotal", s.Subtotal),
-                Db.P("@vat", s.VatAmount),
                 Db.P("@amount", s.Amount),
                 Db.P("@method", s.PaymentMethod),
                 Db.P("@userId", s.UserId),
@@ -369,8 +366,6 @@ namespace ParkingSystem.Core.Data
                 Phone = Db.GetString(r, "Phone"),
                 StartDate = Db.GetDateTime(r, "StartDate"),
                 EndDate = Db.GetDateTime(r, "EndDate"),
-                Subtotal = Db.GetDecimal(r, "Subtotal"),
-                VatAmount = Db.GetDecimal(r, "VatAmount"),
                 Amount = Db.GetDecimal(r, "Amount"),
                 PaymentMethod = Db.GetString(r, "PaymentMethod"),
                 CreatedAt = Db.GetDateTime(r, "CreatedAt"),

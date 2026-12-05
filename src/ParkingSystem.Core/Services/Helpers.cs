@@ -62,35 +62,6 @@ namespace ParkingSystem.Core.Services
         }
     }
 
-    /// <summary>
-    /// رمز QR للفاتورة الضريبية المبسطة حسب متطلبات هيئة الزكاة والضريبة والجمارك (المرحلة الأولى).
-    /// يتكون من 5 حقول بصيغة TLV (رقم الحقل + الطول + القيمة) ثم يُحوَّل إلى Base64:
-    ///   1 اسم البائع، 2 الرقم الضريبي، 3 وقت الفاتورة، 4 الإجمالي شامل الضريبة، 5 مبلغ الضريبة.
-    /// </summary>
-    public static class ZatcaQr
-    {
-        public static string Build(string sellerName, string vatNumber, DateTime invoiceTime, decimal total, decimal vat)
-        {
-            var bytes = new List<byte>();
-            AddField(bytes, 1, sellerName ?? "");
-            AddField(bytes, 2, vatNumber ?? "");
-            AddField(bytes, 3, invoiceTime.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture));
-            AddField(bytes, 4, total.ToString("0.00", CultureInfo.InvariantCulture));
-            AddField(bytes, 5, vat.ToString("0.00", CultureInfo.InvariantCulture));
-            return Convert.ToBase64String(bytes.ToArray());
-        }
-
-        private static void AddField(List<byte> bytes, byte tag, string value)
-        {
-            byte[] valueBytes = Encoding.UTF8.GetBytes(value);
-            if (valueBytes.Length > 255)
-                throw new ArgumentException("قيمة الحقل " + tag + " أطول من المسموح (255 بايت).");
-            bytes.Add(tag);
-            bytes.Add((byte)valueBytes.Length);
-            bytes.AddRange(valueBytes);
-        }
-    }
-
     /// <summary>بيانات الجلسة الحالية: المستخدم الذي سجّل الدخول، ورديته، والإعدادات.</summary>
     public static class Session
     {

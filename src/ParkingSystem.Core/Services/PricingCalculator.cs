@@ -14,7 +14,6 @@ namespace ParkingSystem.Core.Services
     ///   4) السعر = سعر أول ساعة + (عدد الساعات - 1) × سعر الساعة الإضافية.
     ///   5) لا يتجاوز سعر اليوم الواحد "الحد الأقصى اليومي" (إذا كان أكبر من صفر).
     ///   6) تُضاف غرامة فقدان التذكرة إن وجدت.
-    ///   7) تُحسب الضريبة (شاملة أو مضافة حسب الإعدادات).
     /// </summary>
     public static class PricingCalculator
     {
@@ -63,8 +62,7 @@ namespace ParkingSystem.Core.Services
             result.ParkingFee = parkingFee;
             result.LostTicketFee = (lostTicket && !isSubscriber) ? rules.LostTicketFee : 0m;
 
-            decimal gross = parkingFee + result.LostTicketFee;
-            ApplyVat(gross, rules, result);
+            result.Total = Round(parkingFee + result.LostTicketFee);
             return result;
         }
 
@@ -81,51 +79,6 @@ namespace ParkingSystem.Core.Services
         public static decimal PriceOfFullDay(PricingRules rules)
         {
             return PriceOfHours(24, rules);
-        }
-
-        /// <summary>يحسب الضريبة ويملأ Subtotal و VatAmount و Total.</summary>
-        public static void ApplyVat(decimal amount, PricingRules rules, FeeResult result)
-        {
-            decimal subtotal, vat, total;
-            SplitVat(amount, rules, out subtotal, out vat, out total);
-            result.Subtotal = subtotal;
-            result.VatAmount = vat;
-            result.Total = total;
-        }
-
-        /// <summary>
-        /// يفصل المبلغ إلى (قبل الضريبة + الضريبة = الإجمالي).
-        /// يُستخدم أيضًا لحساب ضريبة الاشتراكات.
-        /// </summary>
-        public static void SplitVat(decimal amount, PricingRules rules,
-                                    out decimal subtotal, out decimal vat, out decimal total)
-        {
-            if (amount < 0) amount = 0;
-
-            if (!rules.VatEnabled || rules.VatRate <= 0)
-            {
-                subtotal = Round(amount);
-                vat = 0m;
-                total = subtotal;
-                return;
-            }
-
-            decimal rate = rules.VatRate / 100m;
-
-            if (rules.PricesIncludeVat)
-            {
-                // السعر شامل الضريبة: نستخرج الضريبة من داخله
-                total = Round(amount);
-                subtotal = Round(total / (1 + rate));
-                vat = total - subtotal;
-            }
-            else
-            {
-                // السعر بدون ضريبة: نضيف الضريبة فوقه
-                subtotal = Round(amount);
-                vat = Round(subtotal * rate);
-                total = subtotal + vat;
-            }
         }
 
         public static decimal Round(decimal value)

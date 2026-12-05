@@ -23,20 +23,16 @@ namespace ParkingSystem.App.Forms
         private readonly List<RoundButton> sectionButtons = new List<RoundButton>();
 
         // المنشأة
-        private TextBox txtBusinessName, txtGateName, txtAddress, txtPhone, txtVatNumber;
+        private TextBox txtBusinessName, txtGateName, txtAddress, txtPhone;
         private PictureBox picLogo;
         private string logoPath;
 
         // الأسعار
         private NumericUpDown numCapacity, numFirstHour, numExtraHour, numDailyMax, numGrace, numLostFee, numMonthly, numRental;
 
-        // الضريبة
-        private CheckBox chkVatEnabled, chkIncludeVat;
-        private NumericUpDown numVatRate;
-
         // الطابعة
         private ComboBox cmbPrinter, cmbPaper;
-        private CheckBox chkAutoEntry, chkAutoExit, chkPrintLogo, chkPrintQr, chkPreview;
+        private CheckBox chkAutoEntry, chkAutoExit, chkPrintLogo, chkPreview;
         private TextBox txtFooter;
 
         // النسخ الاحتياطي
@@ -71,7 +67,6 @@ namespace ParkingSystem.App.Forms
 
             AddSection(nav, "المنشأة", BuildBusinessSection());
             AddSection(nav, "الموقف والأسعار", BuildPricingSection());
-            AddSection(nav, "الضريبة", BuildVatSection());
             AddSection(nav, "الطابعة والإيصال", BuildPrinterSection());
             AddSection(nav, "الاشتراك", BuildLicenseSection());
             AddSection(nav, "النسخ الاحتياطي", BuildBackupSection());
@@ -150,16 +145,12 @@ namespace ParkingSystem.App.Forms
             txtGateName = Ui.TextBox();
             txtAddress = Ui.TextBox();
             txtPhone = Ui.TextBox();
-            txtVatNumber = Ui.TextBox();
             txtPhone.RightToLeft = RightToLeft.No;
-            txtVatNumber.RightToLeft = RightToLeft.No;
-            txtVatNumber.MaxLength = 30;
 
             Ui.AddField(f, "اسم المنشأة", txtBusinessName);
             Ui.AddField(f, "اسم البوابة / الجهاز", txtGateName);
             Ui.AddField(f, "العنوان", txtAddress);
             Ui.AddField(f, "رقم الجوال", txtPhone);
-            Ui.AddField(f, "الرقم الضريبي", txtVatNumber);
 
             picLogo = new PictureBox
             {
@@ -205,23 +196,6 @@ namespace ParkingSystem.App.Forms
             return card;
         }
 
-        private Control BuildVatSection()
-        {
-            TableLayoutPanel f;
-            CardPanel card = SectionCard("ضريبة القيمة المضافة",
-                "إذا كانت المنشأة مسجلة في الضريبة، يُطبع الإيصال كفاتورة ضريبية مبسطة مع رمز QR " +
-                "(متطلبات المرحلة الأولى من الفوترة الإلكترونية).", out f);
-
-            chkVatEnabled = Ui.Check("المنشأة مسجلة في ضريبة القيمة المضافة");
-            numVatRate = Ui.Number(0, 100, 2);
-            chkIncludeVat = Ui.Check("الأسعار المكتوبة شاملة الضريبة");
-
-            Ui.AddField(f, "التسجيل الضريبي", chkVatEnabled);
-            Ui.AddField(f, "نسبة الضريبة %", numVatRate);
-            Ui.AddField(f, "طريقة التسعير", chkIncludeVat);
-            return card;
-        }
-
         private Control BuildPrinterSection()
         {
             TableLayoutPanel f;
@@ -243,7 +217,6 @@ namespace ParkingSystem.App.Forms
             chkAutoEntry = Ui.Check("طباعة تذكرة تلقائيًا عند الدخول");
             chkAutoExit = Ui.Check("طباعة فاتورة تلقائيًا عند الخروج");
             chkPrintLogo = Ui.Check("إظهار الشعار في الإيصال");
-            chkPrintQr = Ui.Check("طباعة رمز QR الضريبي");
             chkPreview = Ui.Check("معاينة على الشاشة بدل الطباعة");
             txtFooter = Ui.TextBox();
 
@@ -255,7 +228,6 @@ namespace ParkingSystem.App.Forms
             Ui.AddField(f, "", chkAutoEntry);
             Ui.AddField(f, "", chkAutoExit);
             Ui.AddField(f, "", chkPrintLogo);
-            Ui.AddField(f, "", chkPrintQr);
             Ui.AddField(f, "", chkPreview);
             Ui.AddField(f, "نص أسفل الإيصال", txtFooter);
             Ui.AddField(f, "", btnTest);
@@ -345,7 +317,6 @@ namespace ParkingSystem.App.Forms
             txtGateName.Text = s.GateName;
             txtAddress.Text = s.BusinessAddress;
             txtPhone.Text = s.BusinessPhone;
-            txtVatNumber.Text = s.VatNumber;
             logoPath = s.LogoPath;
             SetLogoPreview(ThermalPrinter.LoadImage(logoPath));
 
@@ -358,9 +329,6 @@ namespace ParkingSystem.App.Forms
             numMonthly.Value = Clamp(numMonthly, s.SubscriptionMonthlyPrice);
             numRental.Value = Clamp(numRental, s.RentalMonthlyPrice);
 
-            chkVatEnabled.Checked = s.VatEnabled;
-            numVatRate.Value = Clamp(numVatRate, s.VatRate);
-            chkIncludeVat.Checked = s.PricesIncludeVat;
 
             int printerIndex = string.IsNullOrWhiteSpace(s.PrinterName) ? 0 : cmbPrinter.Items.IndexOf(s.PrinterName);
             if (printerIndex < 0)
@@ -374,7 +342,6 @@ namespace ParkingSystem.App.Forms
             chkAutoEntry.Checked = s.AutoPrintEntry;
             chkAutoExit.Checked = s.AutoPrintExit;
             chkPrintLogo.Checked = s.PrintLogo;
-            chkPrintQr.Checked = s.PrintZatcaQr;
             chkPreview.Checked = s.PrintPreview;
             txtFooter.Text = s.ReceiptFooter;
 
@@ -399,7 +366,6 @@ namespace ParkingSystem.App.Forms
                 GateName = txtGateName.Text.Trim(),
                 BusinessAddress = txtAddress.Text.Trim(),
                 BusinessPhone = txtPhone.Text.Trim(),
-                VatNumber = txtVatNumber.Text.Trim(),
                 LogoPath = logoPath ?? "",
 
                 Capacity = (int)numCapacity.Value,
@@ -411,16 +377,12 @@ namespace ParkingSystem.App.Forms
                 SubscriptionMonthlyPrice = numMonthly.Value,
                 RentalMonthlyPrice = numRental.Value,
 
-                VatEnabled = chkVatEnabled.Checked,
-                VatRate = numVatRate.Value,
-                PricesIncludeVat = chkIncludeVat.Checked,
 
                 PrinterName = cmbPrinter.SelectedIndex <= 0 ? "" : Convert.ToString(cmbPrinter.SelectedItem),
                 PaperWidthMm = cmbPaper.SelectedIndex == 1 ? 58 : 80,
                 AutoPrintEntry = chkAutoEntry.Checked,
                 AutoPrintExit = chkAutoExit.Checked,
                 PrintLogo = chkPrintLogo.Checked,
-                PrintZatcaQr = chkPrintQr.Checked,
                 PrintPreview = chkPreview.Checked,
                 ReceiptFooter = txtFooter.Text.Trim(),
 
@@ -438,7 +400,6 @@ namespace ParkingSystem.App.Forms
             AppSettings s = ReadValues();
 
             if (s.BusinessName.Length == 0) { Ui.Warn(this, "اكتب اسم المنشأة."); ShowSection("المنشأة"); return; }
-            if (s.VatEnabled && s.VatRate <= 0) { Ui.Warn(this, "اكتب نسبة الضريبة."); ShowSection("الضريبة"); return; }
 
             if (Ui.Run(this, () => new SettingsRepository().Save(s)))
             {

@@ -17,7 +17,7 @@ namespace ParkingSystem.App.Forms
     {
         private readonly AccountingService accounting = new AccountingService();
         private readonly DateTimePicker dtFrom, dtTo;
-        private readonly Label lblIncome, lblTickets, lblSubs, lblExpenses, lblNet, lblVat, lblCashCard;
+        private readonly Label lblIncome, lblTickets, lblSubs, lblExpenses, lblNet, lblCount, lblCashCard;
         private readonly DataGridView gridMoves, gridShifts;
         private readonly RoundButton btnMoves, btnShifts;
         private List<CashMovement> movements = new List<CashMovement>();
@@ -76,7 +76,7 @@ namespace ParkingSystem.App.Forms
             kpis.Controls.Add(Kpi("إيرادات الاشتراكات", Theme.Ink, out lblSubs), 2, 0);
             kpis.Controls.Add(Kpi("المصروفات", Theme.Danger, out lblExpenses), 3, 0);
             kpis.Controls.Add(Kpi("الصافي", Theme.Ink, out lblNet), 4, 0);
-            kpis.Controls.Add(Kpi("ضريبة القيمة المضافة", Theme.Ink, out lblVat), 5, 0);
+            kpis.Controls.Add(Kpi("عدد التذاكر", Theme.Ink, out lblCount), 5, 0);
             root.Controls.Add(kpis, 0, 1);
 
             // ---------- التبويب ----------
@@ -175,11 +175,11 @@ namespace ParkingSystem.App.Forms
             {
                 PeriodSummary sum = accounting.GetPeriodSummary(from, to);
                 lblIncome.Text = Fmt.Money(sum.TotalIncome);
-                lblTickets.Text = Fmt.Money(sum.TicketsIncome) + "  (" + sum.TicketsCount + ")";
+                lblTickets.Text = Fmt.Money(sum.TicketsIncome);
                 lblSubs.Text = Fmt.Money(sum.SubscriptionsIncome);
                 lblExpenses.Text = Fmt.Money(sum.Expenses);
                 lblNet.Text = Fmt.Money(sum.Net);
-                lblVat.Text = Fmt.Money(sum.VatTotal);
+                lblCount.Text = sum.TicketsCount.ToString();
                 lblCashCard.Text = "نقدي: " + Fmt.Money(sum.CashIncome) + "     بطاقة: " + Fmt.Money(sum.CardIncome);
 
                 movements = accounting.GetMovements(from, to);

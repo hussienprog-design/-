@@ -32,7 +32,7 @@ namespace ParkingSystem.App.Forms
         // إيصال الخروج
         private Panel receiptContent;
         private Label receiptPlaceholder;
-        private Label lblPlate, lblEntry, lblExit, lblDuration, lblHours, lblParkingFee, lblLostFee, lblVat, lblTotal, lblNote;
+        private Label lblPlate, lblEntry, lblExit, lblDuration, lblHours, lblParkingFee, lblLostFee, lblTotal, lblNote;
         private CheckBox chkLost;
         private RoundButton btnCash, btnCard, btnFree;
         private NumericUpDown numPaid;      // المبلغ المستلم من العميل نقدًا
@@ -418,7 +418,6 @@ namespace ParkingSystem.App.Forms
             lblHours = Ui.AddKeyValue(t, "الساعات المحتسبة", 12);
             lblParkingFee = Ui.AddKeyValue(t, "رسوم الوقوف", 12);
             lblLostFee = Ui.AddKeyValue(t, "غرامة فقدان التذكرة", 12);
-            lblVat = Ui.AddKeyValue(t, "الضريبة", 12);
 
             lblNote = Ui.Label("", 12, true, Theme.Brand);
             AddFullRow(t, lblNote);
@@ -631,7 +630,6 @@ namespace ParkingSystem.App.Forms
             lblHours.Text = fee.BilledHours.ToString();
             lblParkingFee.Text = Fmt.Money(fee.ParkingFee);
             lblLostFee.Text = Fmt.Money(fee.LostTicketFee);
-            lblVat.Text = Fmt.Money(fee.VatAmount);
             lblTotal.Text = Fmt.Money(fee.Total);
 
             if (fee.IsSubscriber) lblNote.Text = SubscriptionTypes.HolderText(fee.SubscriptionType);

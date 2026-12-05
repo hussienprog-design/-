@@ -41,7 +41,7 @@ namespace ParkingSystem.Core.Services
     {
         public static List<ReceiptLine> EntryTicket(Ticket t, AppSettings s)
         {
-            var lines = Header(s, false);
+            var lines = Header(s);
             lines.Add(Line(ReceiptLineKind.Title, "تذكرة دخول"));
             lines.Add(Line(ReceiptLineKind.Big, "#" + t.Id));
             lines.Add(Line(ReceiptLineKind.BoxedBig, t.PlateNumber));
@@ -63,9 +63,8 @@ namespace ParkingSystem.Core.Services
         /// <param name="cashPaid">المبلغ الذي دفعه العميل نقدًا (لطباعة المدفوع والباقي)، أو null.</param>
         public static List<ReceiptLine> ExitInvoice(Ticket t, FeeResult fee, AppSettings s, decimal? cashPaid = null)
         {
-            bool withVat = s.VatEnabled && s.VatRate > 0;
-            var lines = Header(s, withVat);
-            lines.Add(Line(ReceiptLineKind.Title, withVat ? "فاتورة ضريبية مبسطة" : "إيصال خروج"));
+            var lines = Header(s);
+            lines.Add(Line(ReceiptLineKind.Title, "إيصال خروج"));
             lines.Add(KV("رقم الفاتورة", "INV-" + t.Id.ToString("000000")));
             lines.Add(KV("اللوحة", t.PlateNumber));
             lines.Add(KV("الدخول", Fmt.DateTimeText(t.EntryTime)));
@@ -79,11 +78,6 @@ namespace ParkingSystem.Core.Services
 
             lines.Add(KV("رسوم الوقوف", Fmt.Number(fee.ParkingFee)));
             if (fee.LostTicketFee > 0) lines.Add(KV("غرامة فقدان التذكرة", Fmt.Number(fee.LostTicketFee)));
-            if (withVat)
-            {
-                lines.Add(KV("المبلغ قبل الضريبة", Fmt.Number(fee.Subtotal)));
-                lines.Add(KV("ضريبة القيمة المضافة " + s.VatRate.ToString("0.##") + "%", Fmt.Number(fee.VatAmount)));
-            }
             lines.Add(new ReceiptLine(ReceiptLineKind.Total, "الإجمالي", Fmt.Money(fee.Total)));
             lines.Add(KV("طريقة الدفع", PaymentMethods.ToArabic(t.PaymentMethod)));
             if (cashPaid.HasValue && cashPaid.Value > 0 && t.PaymentMethod == PaymentMethods.Cash)
@@ -92,21 +86,14 @@ namespace ParkingSystem.Core.Services
                 lines.Add(KV("الباقي", Fmt.Money(cashPaid.Value - fee.Total)));
             }
             lines.Add(KV("الكاشير", t.ExitUserName));
-
-            if (withVat && s.PrintZatcaQr)
-            {
-                lines.Add(Line(ReceiptLineKind.Qr, ZatcaQr.Build(s.BusinessName, s.VatNumber, fee.ExitTime, fee.Total, fee.VatAmount)));
-            }
             AddFooter(lines, s);
             return lines;
         }
 
         public static List<ReceiptLine> SubscriptionReceipt(Subscription sub, AppSettings s)
         {
-            bool withVat = s.VatEnabled && s.VatRate > 0;
-            var lines = Header(s, withVat);
-            string typeName = SubscriptionTypes.ToArabic(sub.SubscriptionType);
-            lines.Add(Line(ReceiptLineKind.Title, (withVat && sub.Amount > 0 ? "فاتورة ضريبية مبسطة - " : "إيصال ") + typeName));
+            var lines = Header(s);
+            lines.Add(Line(ReceiptLineKind.Title, "إيصال " + SubscriptionTypes.ToArabic(sub.SubscriptionType)));
             lines.Add(KV("الرقم", "SUB-" + sub.Id.ToString("000000")));
             lines.Add(KV("العميل", sub.CustomerName));
             lines.Add(KV("اللوحة", sub.PlateNumber));
@@ -114,25 +101,16 @@ namespace ParkingSystem.Core.Services
             lines.Add(KV("من", Fmt.Date(sub.StartDate)));
             lines.Add(KV("إلى", Fmt.Date(sub.EndDate)));
             lines.Add(Line(ReceiptLineKind.Separator, ""));
-            if (withVat)
-            {
-                lines.Add(KV("المبلغ قبل الضريبة", Fmt.Number(sub.Subtotal)));
-                lines.Add(KV("ضريبة القيمة المضافة " + s.VatRate.ToString("0.##") + "%", Fmt.Number(sub.VatAmount)));
-            }
             lines.Add(new ReceiptLine(ReceiptLineKind.Total, "الإجمالي", Fmt.Money(sub.Amount)));
             lines.Add(KV("طريقة الدفع", PaymentMethods.ToArabic(sub.PaymentMethod)));
             if (!string.IsNullOrWhiteSpace(sub.Notes)) lines.Add(KV("ملاحظات", sub.Notes));
-            if (withVat && s.PrintZatcaQr && sub.Amount > 0)
-            {
-                lines.Add(Line(ReceiptLineKind.Qr, ZatcaQr.Build(s.BusinessName, s.VatNumber, sub.CreatedAt, sub.Amount, sub.VatAmount)));
-            }
             AddFooter(lines, s);
             return lines;
         }
 
         public static List<ReceiptLine> ShiftReport(ShiftSummary sum, AppSettings s)
         {
-            var lines = Header(s, false);
+            var lines = Header(s);
             lines.Add(Line(ReceiptLineKind.Title, "تقرير إقفال الوردية"));
             lines.Add(KV("الموظف", sum.Shift.UserFullName));
             lines.Add(KV("البداية", Fmt.DateTimeText(sum.Shift.StartTime)));
@@ -157,7 +135,7 @@ namespace ParkingSystem.Core.Services
 
         // ------------------------------------------------------------------
 
-        private static List<ReceiptLine> Header(AppSettings s, bool showVatNumber)
+        private static List<ReceiptLine> Header(AppSettings s)
         {
             var lines = new List<ReceiptLine>();
             // مسار فارغ = شعار البرنامج الافتراضي
@@ -165,8 +143,6 @@ namespace ParkingSystem.Core.Services
             lines.Add(Line(ReceiptLineKind.Title, s.BusinessName));
             if (!string.IsNullOrWhiteSpace(s.BusinessAddress)) lines.Add(Line(ReceiptLineKind.Center, s.BusinessAddress));
             if (!string.IsNullOrWhiteSpace(s.BusinessPhone)) lines.Add(Line(ReceiptLineKind.Center, s.BusinessPhone));
-            if (showVatNumber && !string.IsNullOrWhiteSpace(s.VatNumber))
-                lines.Add(Line(ReceiptLineKind.Center, "الرقم الضريبي: " + s.VatNumber));
             lines.Add(Line(ReceiptLineKind.Separator, ""));
             return lines;
         }

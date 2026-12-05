@@ -38,10 +38,6 @@ namespace ParkingSystem.Core.Data
                    WHERE CreatedAt >= @from AND CreatedAt < @to) AS SubscriptionsIncome,
                 (SELECT ISNULL(SUM(Amount), 0) FROM dbo.Expenses
                    WHERE ExpenseDate >= @from AND ExpenseDate < @to) AS Expenses,
-                (SELECT ISNULL(SUM(VatAmount), 0) FROM dbo.Tickets
-                   WHERE ExitTime >= @from AND ExitTime < @to AND PaymentMethod IN (N'Cash', N'Card'))
-                + (SELECT ISNULL(SUM(VatAmount), 0) FROM dbo.Subscriptions
-                   WHERE CreatedAt >= @from AND CreatedAt < @to) AS VatTotal,
                 (SELECT ISNULL(SUM(Amount), 0) FROM dbo.Tickets
                    WHERE ExitTime >= @from AND ExitTime < @to AND PaymentMethod = N'Cash')
                 + (SELECT ISNULL(SUM(Amount), 0) FROM dbo.Subscriptions
@@ -100,7 +96,6 @@ namespace ParkingSystem.Core.Data
                 TicketsIncome = Db.GetDecimal(r, "TicketsIncome"),
                 SubscriptionsIncome = Db.GetDecimal(r, "SubscriptionsIncome"),
                 Expenses = Db.GetDecimal(r, "Expenses"),
-                VatTotal = Db.GetDecimal(r, "VatTotal"),
                 CashIncome = Db.GetDecimal(r, "CashIncome"),
                 CardIncome = Db.GetDecimal(r, "CardIncome")
             }, Db.P("@from", from), Db.P("@to", to));

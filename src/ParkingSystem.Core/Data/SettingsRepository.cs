@@ -72,7 +72,6 @@ namespace ParkingSystem.Core.Data
                 { "BusinessName", s.BusinessName },
                 { "BusinessPhone", s.BusinessPhone },
                 { "BusinessAddress", s.BusinessAddress },
-                { "VatNumber", s.VatNumber },
                 { "LogoPath", s.LogoPath },
                 { "GateName", s.GateName },
 
@@ -85,16 +84,12 @@ namespace ParkingSystem.Core.Data
                 { "SubscriptionMonthlyPrice", s.SubscriptionMonthlyPrice.ToString(Inv) },
                 { "RentalMonthlyPrice", s.RentalMonthlyPrice.ToString(Inv) },
 
-                { "VatEnabled", s.VatEnabled ? "1" : "0" },
-                { "VatRate", s.VatRate.ToString(Inv) },
-                { "PricesIncludeVat", s.PricesIncludeVat ? "1" : "0" },
 
                 { "PrinterName", s.PrinterName },
                 { "PaperWidthMm", s.PaperWidthMm.ToString(Inv) },
                 { "AutoPrintEntry", s.AutoPrintEntry ? "1" : "0" },
                 { "AutoPrintExit", s.AutoPrintExit ? "1" : "0" },
                 { "PrintLogo", s.PrintLogo ? "1" : "0" },
-                { "PrintZatcaQr", s.PrintZatcaQr ? "1" : "0" },
                 { "PrintPreview", s.PrintPreview ? "1" : "0" },
                 { "ReceiptFooter", s.ReceiptFooter },
 
@@ -114,7 +109,6 @@ namespace ParkingSystem.Core.Data
                 BusinessName = Str(v, "BusinessName", d.BusinessName),
                 BusinessPhone = Str(v, "BusinessPhone", d.BusinessPhone),
                 BusinessAddress = Str(v, "BusinessAddress", d.BusinessAddress),
-                VatNumber = Str(v, "VatNumber", d.VatNumber),
                 LogoPath = Str(v, "LogoPath", d.LogoPath),
                 GateName = Str(v, "GateName", d.GateName),
 
@@ -127,16 +121,12 @@ namespace ParkingSystem.Core.Data
                 SubscriptionMonthlyPrice = Dec(v, "SubscriptionMonthlyPrice", d.SubscriptionMonthlyPrice),
                 RentalMonthlyPrice = Dec(v, "RentalMonthlyPrice", d.RentalMonthlyPrice),
 
-                VatEnabled = Bool(v, "VatEnabled", d.VatEnabled),
-                VatRate = Dec(v, "VatRate", d.VatRate),
-                PricesIncludeVat = Bool(v, "PricesIncludeVat", d.PricesIncludeVat),
 
                 PrinterName = Str(v, "PrinterName", d.PrinterName),
                 PaperWidthMm = Int(v, "PaperWidthMm", d.PaperWidthMm),
                 AutoPrintEntry = Bool(v, "AutoPrintEntry", d.AutoPrintEntry),
                 AutoPrintExit = Bool(v, "AutoPrintExit", d.AutoPrintExit),
                 PrintLogo = Bool(v, "PrintLogo", d.PrintLogo),
-                PrintZatcaQr = Bool(v, "PrintZatcaQr", d.PrintZatcaQr),
                 PrintPreview = Bool(v, "PrintPreview", d.PrintPreview),
                 ReceiptFooter = Str(v, "ReceiptFooter", d.ReceiptFooter),
 

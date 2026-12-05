@@ -124,7 +124,7 @@ namespace SmokeTest
                 MoveEntryBack(t1.Id, 152);
                 Ticket fresh = parking.FindVehicleInside(t1.Code);
                 FeeResult fee = parking.CalculateFee(fresh, DateTime.Now, false);
-                Expect(fee.Total == 15m && fee.VatAmount == 1.96m, "المبلغ: " + fee.Total + " الضريبة: " + fee.VatAmount);
+                Expect(fee.Total == 15m, "المبلغ: " + fee.Total);
                 Ticket closed = parking.CompleteExit(fresh, fee, PaymentMethods.Cash, false);
                 Expect(!closed.IsInside && closed.Amount == 15m && closed.PaymentMethod == PaymentMethods.Cash, "لم يُحفظ الخروج");
                 ExpectThrows(() => parking.CompleteExit(fresh, fee, PaymentMethods.Cash, false));
@@ -146,7 +146,7 @@ namespace SmokeTest
             {
                 Subscription sub = accounting.AddSubscription("777 xyz", "عميل مشترك", "0500000000",
                     DateTime.Today, DateTime.Today.AddMonths(1).AddDays(-1), 250m, PaymentMethods.Cash);
-                Expect(sub.Amount == 250m && sub.VatAmount == 32.61m, "مبلغ الاشتراك أو ضريبته غير صحيح: " + sub.VatAmount);
+                Expect(sub.Amount == 250m, "مبلغ الاشتراك غير صحيح: " + sub.Amount);
 
                 Ticket t3 = parking.RegisterEntry("777XYZ", VehicleTypes.All[0]);
                 MoveEntryBack(t3.Id, 300);

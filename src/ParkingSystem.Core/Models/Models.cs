@@ -112,8 +112,6 @@ namespace ParkingSystem.Core.Models
         public string VehicleType { get; set; }
         public DateTime EntryTime { get; set; }
         public DateTime? ExitTime { get; set; }
-        public decimal? Subtotal { get; set; }
-        public decimal? VatAmount { get; set; }
         public decimal? Amount { get; set; }
         public string PaymentMethod { get; set; }
         public bool IsLostTicket { get; set; }
@@ -146,8 +144,6 @@ namespace ParkingSystem.Core.Models
         public string Phone { get; set; }
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
-        public decimal Subtotal { get; set; }
-        public decimal VatAmount { get; set; }
         public decimal Amount { get; set; }
         public string PaymentMethod { get; set; }
         public DateTime CreatedAt { get; set; }
@@ -186,7 +182,6 @@ namespace ParkingSystem.Core.Models
         public decimal TicketsIncome { get; set; }
         public decimal SubscriptionsIncome { get; set; }
         public decimal Expenses { get; set; }
-        public decimal VatTotal { get; set; }
         public decimal CashIncome { get; set; }
         public decimal CardIncome { get; set; }
 
