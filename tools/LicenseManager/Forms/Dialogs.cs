@@ -228,15 +228,13 @@ namespace LicenseManager.Forms
         public KeysForm(bool firstRun)
         {
             Text = "مفاتيح التوقيع";
-            SetFixedSize(760, 760);
+            SetFixedSize(760, 640);   // تطول تلقائيًا إذا احتاج المحتوى
             StartPosition = FormStartPosition.CenterScreen;
             Padding = new Padding(20);
 
-            var card = new CardPanel { Dock = DockStyle.Fill, AutoScroll = true };
+            var card = new CardPanel { Dock = DockStyle.Fill };
             Controls.Add(card);
             var stack = Ui.Table(1, 7);
-            stack.Dock = DockStyle.Top;
-            stack.AutoSize = true;
             card.Controls.Add(stack);
 
             Label explain = Ui.Label(

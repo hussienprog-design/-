@@ -41,7 +41,6 @@ namespace ParkingSystem.App.Forms
             root.Controls.Add(formArea, 0, 0);
 
             var layout = Ui.Table(1, 9);
-            layout.AutoScroll = true;
             formArea.Controls.Add(layout);
 
             Label welcome = Ui.Label("مرحبًا بك", 24, true);

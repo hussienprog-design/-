@@ -345,17 +345,61 @@ namespace ParkingSystem.App.UI
             StartPosition = FormStartPosition.CenterParent;
         }
 
-        /// <summary>إذا كانت الشاشة أصغر من النافذة، نصغّرها لتظهر كاملة داخل الشاشة.</summary>
+        /// <summary>
+        /// قبل ظهور النافذة:
+        ///   1) إذا كان المحتوى أطول من النافذة (خط أكبر أو نص أطول من المتوقع) نطوّلها حتى يظهر كله.
+        ///   2) إذا صارت أكبر من الشاشة نصغّرها لتظهر كاملة داخل الشاشة.
+        /// </summary>
         protected override void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
             if (WindowState != FormWindowState.Normal) return;
+
+            if (FormBorderStyle == FormBorderStyle.FixedDialog)
+            {
+                for (int pass = 0; pass < 3; pass++)
+                {
+                    PerformLayout();
+                    int missing = MissingHeight(this);
+                    if (missing <= 0) break;
+                    ClientSize = new Size(ClientSize.Width, ClientSize.Height + missing + 8);
+                }
+            }
+
             Rectangle area = Screen.FromControl(this).WorkingArea;
             if (Width > area.Width || Height > area.Height)
             {
                 Size = new Size(Math.Min(Width, area.Width), Math.Min(Height, area.Height));
                 Location = new Point(area.Left + (area.Width - Width) / 2, area.Top + (area.Height - Height) / 2);
             }
+        }
+
+        /// <summary>كم بكسل ناقص حتى يظهر كل محتوى النافذة (أكبر نقص في أي جدول تخطيط داخلها).</summary>
+        private static int MissingHeight(Control parent)
+        {
+            int missing = 0;
+            foreach (Control child in parent.Controls)
+            {
+                if (!child.Visible) continue;
+
+                var table = child as TableLayoutPanel;
+                if (table != null && !table.AutoScroll)
+                {
+                    Size preferred = table.GetPreferredSize(new Size(table.ClientSize.Width, 0));
+                    missing = Math.Max(missing, preferred.Height - table.ClientSize.Height);
+                }
+
+                // عنصر يخرج من أسفل الحاوية اللي هو فيها
+                if (child.Dock == DockStyle.None || child.Dock == DockStyle.Top)
+                {
+                    int overflow = child.Bottom + child.Margin.Bottom + parent.Padding.Bottom - parent.ClientSize.Height;
+                    var scroll = parent as ScrollableControl;
+                    if (scroll == null || !scroll.AutoScroll) missing = Math.Max(missing, overflow);
+                }
+
+                missing = Math.Max(missing, MissingHeight(child));
+            }
+            return missing;
         }
     }
 }

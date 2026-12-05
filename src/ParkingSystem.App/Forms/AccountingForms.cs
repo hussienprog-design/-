@@ -303,7 +303,6 @@ namespace ParkingSystem.App.Forms
             var card = new CardPanel { Dock = DockStyle.Fill, BorderColor = Theme.Brand };
             Controls.Add(card);
             var t = Ui.Table(2, 0);
-            t.AutoScroll = true;
             t.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55));
             t.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45));
             card.Controls.Add(t);

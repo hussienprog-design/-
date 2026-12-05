@@ -45,7 +45,7 @@ namespace ParkingSystem.App.Forms
             root.Controls.Add(listCard, 0, 0);
 
             // نموذج الإضافة والتعديل (يسار)
-            var formCard = new CardPanel { Dock = DockStyle.Fill, AutoScroll = true };
+            var formCard = new CardPanel { Dock = DockStyle.Fill };
             var stack = Ui.Table(1, 4);
             stack.Dock = DockStyle.Top;
             stack.AutoSize = true;
