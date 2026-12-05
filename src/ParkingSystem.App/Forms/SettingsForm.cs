@@ -498,25 +498,108 @@ namespace ParkingSystem.App.Forms
 
         private void RestoreBackup()
         {
+            string file;
+            using (var picker = new RestorePickerForm())
+            {
+                if (picker.ShowDialog(this) != DialogResult.OK) return;
+                file = picker.SelectedFile;
+            }
+
+            if (!Ui.Confirm(this, "سيتم استبدال كل البيانات الحالية بالنسخة:\n" + file + "\n\nهل أنت متأكد؟")) return;
+
+            if (Ui.Run(this, () => new BackupRepository().Restore(file)))
+            {
+                Ui.Info(this, "تمت الاستعادة بنجاح. سيُعاد تشغيل البرنامج الآن.");
+                Application.Restart();
+                Environment.Exit(0);
+            }
+        }
+    }
+
+    /// <summary>
+    /// اختيار نسخة للاستعادة: قائمة بآخر النسخ المسجلة في SQL Server (لا تحتاج صلاحية على المجلد)،
+    /// أو اختيار ملف .bak من مكان آخر.
+    /// </summary>
+    public class RestorePickerForm : BaseForm
+    {
+        private readonly ListBox list;
+        private readonly List<string> files = new List<string>();
+
+        public string SelectedFile { get; private set; }
+
+        public RestorePickerForm()
+        {
+            Text = "استعادة نسخة احتياطية";
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            MaximizeBox = false;
+            MinimizeBox = false;
+            ClientSize = new Size(720, 460);
+            Padding = new Padding(20);
+
+            var card = new CardPanel { Dock = DockStyle.Fill };
+            Controls.Add(card);
+            var t = Ui.Table(1, 3);
+            t.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            t.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            t.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            card.Controls.Add(t);
+
+            t.Controls.Add(Ui.Heading("اختر النسخة التي تريد الاستعادة منها"), 0, 0);
+
+            list = new ListBox
+            {
+                Dock = DockStyle.Fill, Font = Theme.Font(12), BackColor = Theme.Field,
+                BorderStyle = BorderStyle.FixedSingle, IntegralHeight = false, RightToLeft = RightToLeft.Yes
+            };
+            list.DoubleClick += (s, e) => Choose();
+            t.Controls.Add(list, 0, 1);
+
+            var buttons = Ui.Row();
+            RoundButton btnRestore = Ui.Button("استعادة المحددة", Theme.DangerLight, Theme.Danger, 12);
+            btnRestore.Click += (s, e) => Choose();
+            RoundButton btnOther = Ui.Secondary("اختيار ملف آخر...");
+            btnOther.Click += (s, e) => ChooseFile();
+            RoundButton btnCancel = Ui.Secondary("إلغاء");
+            btnCancel.Click += (s, e) => Close();
+            buttons.Controls.Add(btnRestore);
+            buttons.Controls.Add(btnOther);
+            buttons.Controls.Add(btnCancel);
+            t.Controls.Add(buttons, 0, 2);
+
+            Load += (s, e) => LoadBackups();
+        }
+
+        private void LoadBackups()
+        {
+            Ui.Run(this, () =>
+            {
+                foreach (KeyValuePair<DateTime, string> b in new BackupRepository().GetRecentBackups())
+                {
+                    files.Add(b.Value);
+                    list.Items.Add(Fmt.DateTimeText(b.Key) + "    " + System.IO.Path.GetFileName(b.Value));
+                }
+                if (list.Items.Count > 0) list.SelectedIndex = 0;
+                else list.Items.Add("لا توجد نسخ مسجلة. استخدم \"اختيار ملف آخر...\"");
+            });
+        }
+
+        private void Choose()
+        {
+            if (list.SelectedIndex < 0 || list.SelectedIndex >= files.Count) return;
+            SelectedFile = files[list.SelectedIndex];
+            DialogResult = DialogResult.OK;
+            Close();
+        }
+
+        private void ChooseFile()
+        {
             using (var dialog = new OpenFileDialog())
             {
                 dialog.Filter = "نسخ احتياطية|*.bak";
-                string folder = txtBackupFolder.Text.Trim();
-                if (folder.Length == 0)
-                {
-                    try { folder = new BackupRepository().GetDefaultBackupFolder(); } catch { folder = ""; }
-                }
-                dialog.InitialDirectory = folder;
                 if (dialog.ShowDialog(this) != DialogResult.OK) return;
-
-                if (!Ui.Confirm(this, "سيتم استبدال كل البيانات الحالية بالنسخة المختارة.\nهل أنت متأكد؟")) return;
-
-                if (Ui.Run(this, () => new BackupRepository().Restore(dialog.FileName)))
-                {
-                    Ui.Info(this, "تمت الاستعادة بنجاح. سيُعاد تشغيل البرنامج الآن.");
-                    Application.Restart();
-                    Environment.Exit(0);
-                }
+                SelectedFile = dialog.FileName;
+                DialogResult = DialogResult.OK;
+                Close();
             }
         }
     }

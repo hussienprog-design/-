@@ -128,6 +128,21 @@ namespace ParkingSystem.Core.Data
     {
         public const string BackupSql = "BACKUP DATABASE @db TO DISK = @path WITH INIT, NAME = N'ParkingSystem Backup'";
 
+        public const string RecentBackupsSql =
+            @"SELECT TOP 30 b.backup_finish_date AS FinishedAt, m.physical_device_name AS FilePath
+              FROM msdb.dbo.backupset b
+              INNER JOIN msdb.dbo.backupmediafamily m ON m.media_set_id = b.media_set_id
+              WHERE b.database_name = @db AND b.type = 'D'
+              ORDER BY b.backup_finish_date DESC";
+
+        /// <summary>آخر النسخ الاحتياطية المسجلة في SQL Server لهذه القاعدة (التاريخ + مسار الملف).</summary>
+        public List<KeyValuePair<DateTime, string>> GetRecentBackups()
+        {
+            string dbName = new SqlConnectionStringBuilder(Db.ConnectionString).InitialCatalog;
+            return Db.Query(RecentBackupsSql, r => new KeyValuePair<DateTime, string>(
+                Db.GetDateTime(r, "FinishedAt"), Db.GetString(r, "FilePath")), Db.P("@db", dbName));
+        }
+
         public const string DefaultBackupFolderSql = "SELECT CAST(SERVERPROPERTY('InstanceDefaultBackupPath') AS NVARCHAR(4000))";
 
         /// <summary>
@@ -177,7 +192,9 @@ namespace ParkingSystem.Core.Data
         /// </summary>
         public void Restore(string backupFile)
         {
-            if (!File.Exists(backupFile)) throw new FileNotFoundException("ملف النسخة غير موجود.", backupFile);
+            // ملاحظة: لا نستخدم File.Exists هنا، لأن ملفات النسخ غالبًا في مجلد لا يقرؤه إلا SQL Server.
+            // SQL Server نفسه هو من يقرأ الملف، وإذا لم يجده يرجع خطأ واضح (نترجمه بالأسفل).
+            if (string.IsNullOrWhiteSpace(backupFile)) throw new ArgumentException("اختر ملف النسخة.");
 
             var builder = new SqlConnectionStringBuilder(Db.ConnectionString);
             string dbName = builder.InitialCatalog;
@@ -198,6 +215,12 @@ namespace ParkingSystem.Core.Data
                 try
                 {
                     ExecuteOn(connection, restore, Db.P("@path", backupFile));
+                }
+                catch (SqlException ex)
+                {
+                    if (ex.Number == 3201)
+                        throw new InvalidOperationException("SQL Server لم يستطع فتح ملف النسخة. تأكد أن الملف موجود وأن خدمة SQL Server تستطيع قراءته.", ex);
+                    throw;
                 }
                 finally
                 {

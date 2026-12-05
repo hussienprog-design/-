@@ -227,6 +227,7 @@ namespace SmokeTest
                 backupFile = new BackupRepository().Backup("");
                 Expect(Db.ScalarInt("SELECT COUNT(*) FROM msdb.dbo.backupset WHERE database_name = @db",
                                     Db.P("@db", TestDatabase)) > 0, "لم تُسجل النسخة");
+                Expect(new BackupRepository().GetRecentBackups().Count > 0, "قائمة النسخ للاستعادة فارغة");
             });
             Check("الاستعادة من النسخة", () =>
             {
