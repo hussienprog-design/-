@@ -193,8 +193,10 @@ namespace Screenshots
             Safe("r1-entry-ticket", () => SaveReceipt(ReceiptBuilder.EntryTicket(pendingExit, settings), "r1-entry-ticket"));
             Safe("r2-exit-receipt", () =>
             {
+                // نكمل الخروج فعليًا حتى يظهر في الإيصال طريقة الدفع واسم الكاشير
                 FeeResult fee = parking.CalculateFee(pendingExit, DateTime.Now, false);
-                SaveReceipt(ReceiptBuilder.ExitInvoice(pendingExit, fee, settings, 20m), "r2-exit-receipt");
+                Ticket closed = parking.CompleteExit(pendingExit, fee, PaymentMethods.Cash, false);
+                SaveReceipt(ReceiptBuilder.ExitInvoice(closed, fee, settings, 20m), "r2-exit-receipt");
             });
             Safe("r3-subscription-receipt", () =>
             {
