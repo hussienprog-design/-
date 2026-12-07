@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    أداة تصوير شاشات النظام (للتوثيق والعرض فقط).
+    تنشئ قاعدة بيانات تجريبية منفصلة (ParkingDB_Screens) فيها بيانات مثال،
+    تفتح كل شاشة وتصوّرها، وتحفظ صور الإيصالات، ثم تحذف القاعدة التجريبية.
+    لا تلمس قاعدة البيانات الحقيقية ParkingDB أبدًا.
+    الصور تُحفظ في docs\screens داخل مجلد المشروع.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <NoWarn>WFO1000;WFAC010</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ParkingSystem.Core\ParkingSystem.Core.csproj" />
+    <ProjectReference Include="..\..\src\ParkingSystem.App\ParkingSystem.App.csproj" />
+  </ItemGroup>
+
+</Project>

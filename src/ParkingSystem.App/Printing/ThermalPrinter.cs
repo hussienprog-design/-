@@ -87,6 +87,29 @@ namespace ParkingSystem.App.Printing
             Print(lastReceipt, settings, "إعادة طباعة");
         }
 
+        /// <summary>
+        /// يرسم الإيصال كصورة بنفس شكل الطباعة (للتوثيق أو المعاينة بدون طابعة).
+        /// scale: كم بكسل لكل 1/100 بوصة (3 = صورة واضحة بعرض حوالي 945 بكسل لورق 80 مم).
+        /// </summary>
+        public static Bitmap RenderToImage(List<ReceiptLine> lines, int paperWidthMm, float scale = 3f)
+        {
+            using (var layout = new ReceiptLayout(lines, paperWidthMm))
+            {
+                int width = (int)Math.Ceiling(layout.PaperWidth * scale);
+                int height = (int)Math.Ceiling((layout.MeasureHeight() + 20) * scale);
+                var bmp = new Bitmap(width, height);
+                bmp.SetResolution(100, 100); // نفس وحدة القياس: 1 بكسل = 1/100 بوصة قبل التكبير
+                using (Graphics g = Graphics.FromImage(bmp))
+                {
+                    g.Clear(Color.White);
+                    g.PageUnit = GraphicsUnit.Pixel;
+                    g.ScaleTransform(scale, scale);
+                    layout.Draw(g);
+                }
+                return bmp;
+            }
+        }
+
         /// <summary>يحوّل نصًا إلى صورة QR.</summary>
         public static Image CreateQrImage(string text)
         {
