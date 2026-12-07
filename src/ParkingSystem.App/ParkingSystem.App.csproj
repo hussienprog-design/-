@@ -12,7 +12,7 @@
     <Nullable>disable</Nullable>
     <!-- تحذيرات خاصة بمصمم النماذج لا تنطبق هنا لأن الواجهة مبنية بالكود -->
     <NoWarn>$(NoWarn);WFO1000;WFAC010</NoWarn>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Product>نظام مواقف لشركة نقرة</Product>
     <Company>شركة نقرة</Company>
     <Copyright>© شركة نقرة - جميع الحقوق محفوظة</Copyright>
