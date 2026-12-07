@@ -29,6 +29,8 @@ namespace ParkingSystem.App.Forms
         private string selectedVehicleType = VehicleTypes.All[0];
         private string selectedCountry = PlateCountries.Yemen;
         private readonly List<RoundButton> countryButtons = new List<RoundButton>();
+        private CardPanel countryNameBox;   // كبسولة صغيرة تظهر عند اختيار "أخرى"
+        private TextBox txtCountryName;
         private DataGridView gridInside;
 
         // إيصال الخروج
@@ -319,6 +321,52 @@ namespace ParkingSystem.App.Forms
                 countryButtons.Add(chip);
                 countries.Controls.Add(chip);
             }
+
+            // مربع اسم البلد: يظهر فقط مع "أخرى"
+            countryNameBox = new CardPanel
+            {
+                Radius = 100,
+                BackColor = Theme.Field,
+                BorderColor = Theme.Brand,
+                Size = new Size(190, 40),
+                Padding = new Padding(14, 0, 14, 0),
+                Margin = new Padding(5, 2, 5, 2),
+                Visible = false,
+                Cursor = Cursors.IBeam
+            };
+            txtCountryName = new TextBox
+            {
+                Font = Theme.Font(11, true),
+                BackColor = Theme.Field,
+                ForeColor = Theme.Ink,
+                BorderStyle = BorderStyle.None,
+                TextAlign = HorizontalAlignment.Center,
+                MaxLength = PlateCountries.MaxNameLength
+            };
+#if NETCOREAPP
+            txtCountryName.PlaceholderText = "اكتب اسم البلد";
+#endif
+            countryNameBox.Controls.Add(txtCountryName);
+            // نوسّط مربع النص داخل الكبسولة (الآن، وكلما تغير حجمها)
+            EventHandler placeName = (s, e) =>
+            {
+                txtCountryName.Width = countryNameBox.ClientSize.Width - countryNameBox.Padding.Horizontal;
+                txtCountryName.Left = countryNameBox.Padding.Left;
+                txtCountryName.Top = (countryNameBox.ClientSize.Height - txtCountryName.Height) / 2;
+            };
+            countryNameBox.Resize += placeName;
+            countryNameBox.VisibleChanged += placeName;
+            placeName(null, EventArgs.Empty);
+            countryNameBox.Click += (s, e) => txtCountryName.Focus();
+            // Enter في مربع البلد يرجع المؤشر لخانة اللوحة
+            txtCountryName.KeyDown += (s, e) =>
+            {
+                if (e.KeyCode != Keys.Enter) return;
+                e.SuppressKeyPress = true;
+                txtPlate.Focus();
+            };
+            countries.Controls.Add(countryNameBox);
+
             SelectCountry(PlateCountries.Yemen);
             t.Controls.Add(countries, 0, 3);
 
@@ -341,6 +389,12 @@ namespace ParkingSystem.App.Forms
 
         private void SelectCountry(string code)
         {
+            SelectCountry(code, null);
+        }
+
+        /// <param name="otherName">اسم البلد المعروض في المربع عند "أخرى" (مثلًا عند فتح تذكرة للخروج).</param>
+        private void SelectCountry(string code, string otherName)
+        {
             selectedCountry = PlateCountries.Normalize(code);
             foreach (RoundButton chip in countryButtons)
             {
@@ -349,7 +403,23 @@ namespace ParkingSystem.App.Forms
                 chip.ForeColor = selected ? Color.White : Theme.Ink;
                 chip.Invalidate();
             }
-            if (txtPlate != null) txtPlate.Focus();
+
+            bool other = selectedCountry == PlateCountries.Other;
+            if (countryNameBox != null)
+            {
+                countryNameBox.Visible = other;
+                if (!other) txtCountryName.Clear();
+                else if (otherName != null) txtCountryName.Text = otherName;
+            }
+
+            // مع "أخرى" ينتقل المؤشر لمربع اسم البلد مباشرة
+            if (other && otherName == null && txtCountryName != null) txtCountryName.Focus();
+            else if (txtPlate != null) txtPlate.Focus();
+        }
+
+        private string SelectedCountryName()
+        {
+            return selectedCountry == PlateCountries.Other ? txtCountryName.Text : null;
         }
 
         private Control BuildActionButtons()
@@ -616,7 +686,7 @@ namespace ParkingSystem.App.Forms
         private void RegisterEntry()
         {
             Ticket ticket = null;
-            bool ok = Ui.Run(this, () => { ticket = parking.RegisterEntry(txtPlate.Text, SelectedVehicleType(), selectedCountry); });
+            bool ok = Ui.Run(this, () => { ticket = parking.RegisterEntry(txtPlate.Text, SelectedVehicleType(), selectedCountry, SelectedCountryName()); });
             if (!ok) { txtPlate.SelectAll(); txtPlate.Focus(); return; }
 
             SetStatus("تم تسجيل دخول " + ticket.PlateDisplay + " - تذكرة #" + ticket.Id, true);
@@ -644,7 +714,7 @@ namespace ParkingSystem.App.Forms
             receiptContent.Visible = true;
             txtPlate.Text = ticket.PlateNumber;
             txtPlate.SelectAll();
-            SelectCountry(ticket.PlateCountry);
+            SelectCountry(ticket.PlateCountry, ticket.PlateCountryName ?? "");
 
             if (pendingFee.Total > 0)
             {
@@ -904,7 +974,7 @@ namespace ParkingSystem.App.Forms
             {
                 FeeResult estimate = PricingCalculator.Calculate(t.EntryTime, now, rules, false, false);
                 int index = gridInside.Rows.Add(t.Id, t.PlateNumber,
-                                                PlateCountries.ToArabic(t.PlateCountry), t.VehicleType, Fmt.Time(t.EntryTime),
+                                                t.CountryLabel, t.VehicleType, Fmt.Time(t.EntryTime),
                                                 estimate.DurationText, Fmt.Number(estimate.Total));
                 if (selectedId.HasValue && selectedId.Value == t.Id)
                     gridInside.CurrentCell = gridInside.Rows[index].Cells[0];

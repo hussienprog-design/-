@@ -112,10 +112,26 @@ namespace ParkingSystem.Core.Models
 
         public static bool IsForeign(string code) { return Normalize(code) != Yemen; }
 
+        /// <summary>أقصى طول لاسم البلد المكتوب يدويًا عند اختيار "أخرى".</summary>
+        public const int MaxNameLength = 30;
+
+        /// <summary>اسم البلد للعرض: عند "أخرى" يُعرض الاسم الذي كتبه الموظف إن وُجد.</summary>
+        public static string Label(string code, string otherName)
+        {
+            if (Normalize(code) == Other && !string.IsNullOrWhiteSpace(otherName))
+                return otherName.Trim();
+            return ToArabic(code);
+        }
+
         /// <summary>اللوحة كما تُطبع: اليمنية بدون إضافة، والأجنبية مع بلدها، مثل: ABC 1234 (سعودية)</summary>
         public static string Display(string plate, string code)
         {
-            return IsForeign(code) ? plate + " (" + ToArabic(code) + ")" : plate;
+            return Display(plate, code, null);
+        }
+
+        public static string Display(string plate, string code, string otherName)
+        {
+            return IsForeign(code) ? plate + " (" + Label(code, otherName) + ")" : plate;
         }
     }
 
@@ -151,6 +167,7 @@ namespace ParkingSystem.Core.Models
         public string PlateNumber { get; set; }
         public string VehicleType { get; set; }
         public string PlateCountry { get; set; }
+        public string PlateCountryName { get; set; }   // اسم البلد عند اختيار "أخرى"
         public DateTime EntryTime { get; set; }
         public DateTime? ExitTime { get; set; }
         public decimal? Amount { get; set; }
@@ -164,7 +181,10 @@ namespace ParkingSystem.Core.Models
         public bool IsInside { get { return ExitTime == null; } }
 
         /// <summary>اللوحة مع بلدها إذا لم تكن يمنية.</summary>
-        public string PlateDisplay { get { return PlateCountries.Display(PlateNumber, PlateCountry); } }
+        public string PlateDisplay { get { return PlateCountries.Display(PlateNumber, PlateCountry, PlateCountryName); } }
+
+        /// <summary>اسم بلد اللوحة للعرض (يمنية، سعودية، أو الاسم المكتوب عند "أخرى").</summary>
+        public string CountryLabel { get { return PlateCountries.Label(PlateCountry, PlateCountryName); } }
 
         /// <summary>الرمز المطبوع في QR على تذكرة الدخول، مثل T000962</summary>
         public string Code { get { return TicketCode.Format(Id); } }

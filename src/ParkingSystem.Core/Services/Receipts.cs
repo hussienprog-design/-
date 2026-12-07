@@ -46,7 +46,7 @@ namespace ParkingSystem.Core.Services
             lines.Add(Line(ReceiptLineKind.Big, "#" + t.Id));
             lines.Add(Line(ReceiptLineKind.BoxedBig, t.PlateNumber));
             if (PlateCountries.IsForeign(t.PlateCountry))
-                lines.Add(KV("بلد اللوحة", PlateCountries.ToArabic(t.PlateCountry)));
+                lines.Add(KV("بلد اللوحة", t.CountryLabel));
             lines.Add(KV("التاريخ", Fmt.Date(t.EntryTime)));
             lines.Add(KV("وقت الدخول", Fmt.Time(t.EntryTime)));
             lines.Add(KV("نوع المركبة", t.VehicleType));

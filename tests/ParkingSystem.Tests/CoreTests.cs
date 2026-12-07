@@ -135,6 +135,12 @@ namespace ParkingSystem.Tests
             Assert.Equal(PlateCountries.Yemen, PlateCountries.Normalize("??"));
             Assert.False(PlateCountries.IsForeign(PlateCountries.Yemen));
             Assert.True(PlateCountries.IsForeign(PlateCountries.Other));
+
+            // "أخرى" مع اسم مكتوب يظهر الاسم، وبدونه تظهر "أخرى"
+            Assert.Equal("KW 55 (الكويت)", PlateCountries.Display("KW 55", PlateCountries.Other, " الكويت "));
+            Assert.Equal("KW 55 (أخرى)", PlateCountries.Display("KW 55", PlateCountries.Other, ""));
+            // الاسم يُتجاهل لغير "أخرى"
+            Assert.Equal("سعودية", PlateCountries.Label(PlateCountries.Saudi, "الكويت"));
         }
 
         [Fact]
@@ -174,7 +180,7 @@ namespace ParkingSystem.Tests
         {
             List<string> batches = DatabaseInitializer.SplitBatches(DatabaseInitializer.ReadEmbeddedScript());
 
-            Assert.Equal(9, batches.Count);
+            Assert.Equal(10, batches.Count);
             foreach (string b in batches) Assert.DoesNotContain("\nGO", b);
         }
     }

@@ -183,7 +183,7 @@ namespace ParkingSystem.Core.Data
     public class TicketRepository
     {
         private const string SelectColumns =
-            @"SELECT t.Id, t.PlateNumber, t.VehicleType, t.PlateCountry, t.EntryTime, t.ExitTime,
+            @"SELECT t.Id, t.PlateNumber, t.VehicleType, t.PlateCountry, t.PlateCountryName, t.EntryTime, t.ExitTime,
                      t.Amount, t.PaymentMethod, t.IsLostTicket, t.EntryUserId, t.ExitUserId,
                      eu.FullName AS EntryUserName, xu.FullName AS ExitUserName
               FROM dbo.Tickets t
@@ -200,9 +200,9 @@ namespace ParkingSystem.Core.Data
         public const string CountInsideSql = "SELECT COUNT(*) FROM dbo.Tickets WHERE ExitTime IS NULL";
 
         public const string InsertSql =
-            @"INSERT INTO dbo.Tickets (PlateNumber, VehicleType, PlateCountry, EntryTime, EntryUserId, EntryShiftId)
+            @"INSERT INTO dbo.Tickets (PlateNumber, VehicleType, PlateCountry, PlateCountryName, EntryTime, EntryUserId, EntryShiftId)
               OUTPUT INSERTED.Id
-              VALUES (@plate, @type, @country, @entry, @userId, @shiftId)";
+              VALUES (@plate, @type, @country, @countryName, @entry, @userId, @shiftId)";
 
         public const string CompleteExitSql =
             @"UPDATE dbo.Tickets
@@ -231,12 +231,14 @@ namespace ParkingSystem.Core.Data
             return Db.ScalarInt(CountInsideSql);
         }
 
-        public int Insert(string plate, string vehicleType, string country, DateTime entry, int userId, int? shiftId)
+        public int Insert(string plate, string vehicleType, string country, string countryName,
+                          DateTime entry, int userId, int? shiftId)
         {
             return Convert.ToInt32(Db.Scalar(InsertSql,
                 Db.P("@plate", plate),
                 Db.P("@type", vehicleType),
                 Db.P("@country", PlateCountries.Normalize(country)),
+                Db.P("@countryName", string.IsNullOrWhiteSpace(countryName) ? null : countryName),
                 Db.P("@entry", entry),
                 Db.P("@userId", userId),
                 Db.P("@shiftId", shiftId)));
@@ -265,6 +267,7 @@ namespace ParkingSystem.Core.Data
                 PlateNumber = Db.GetString(r, "PlateNumber"),
                 VehicleType = Db.GetString(r, "VehicleType"),
                 PlateCountry = PlateCountries.Normalize(Db.GetString(r, "PlateCountry")),
+                PlateCountryName = Db.GetString(r, "PlateCountryName"),
                 EntryTime = Db.GetDateTime(r, "EntryTime"),
                 ExitTime = Db.GetNullableDateTime(r, "ExitTime"),
                 Amount = Db.GetNullableDecimal(r, "Amount"),

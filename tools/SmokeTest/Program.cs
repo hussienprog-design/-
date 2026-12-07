@@ -180,6 +180,12 @@ namespace SmokeTest
                 // بقيت مركبة واحدة بهذا الرقم: تخرج حتى لو كان البلد المختار يمنية
                 Expect(parking.FindVehicleInside("ABC 1234", PlateCountries.Yemen).Id == sa.Id, "لم يجد الوحيدة");
 
+                // "أخرى" تحتاج اسم البلد
+                ExpectThrows(() => parking.RegisterEntry("KW 55", VehicleTypes.All[0], PlateCountries.Other, "  "));
+                Ticket other = parking.RegisterEntry("KW 55", VehicleTypes.All[0], PlateCountries.Other, " الكويت ");
+                Expect(other.PlateDisplay == "KW 55 (الكويت)", "أخرى: " + other.PlateDisplay);
+                parking.CancelTicket(other);
+
                 List<Ticket> inside = parking.GetVehiclesInside();
                 Expect(inside.Exists(x => x.Id == sa.Id && x.PlateCountry == PlateCountries.Saudi), "البلد لم يُحفظ");
                 parking.CancelTicket(sa);

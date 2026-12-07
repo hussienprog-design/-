@@ -57,7 +57,8 @@ namespace ParkingSystem.Core.Data
             @"SELECT t.ExitTime AS MoveTime, N'إيراد' AS Kind,
                      N'تذكرة #' + CAST(t.Id AS NVARCHAR(10)) + N' - ' + t.PlateNumber
                      + CASE t.PlateCountry WHEN N'SA' THEN N' (سعودية)' WHEN N'OM' THEN N' (عمانية)'
-                                           WHEN N'XX' THEN N' (أخرى)' ELSE N'' END AS Description,
+                                           WHEN N'XX' THEN N' (' + ISNULL(NULLIF(t.PlateCountryName, N''), N'أخرى') + N')'
+                                           ELSE N'' END AS Description,
                      t.PaymentMethod, t.Amount AS Amount, u.FullName AS UserName
               FROM dbo.Tickets t
               LEFT JOIN dbo.Users u ON u.Id = t.ExitUserId

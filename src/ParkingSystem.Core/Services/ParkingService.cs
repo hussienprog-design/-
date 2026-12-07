@@ -49,7 +49,21 @@ namespace ParkingSystem.Core.Services
         /// <param name="country">بلد اللوحة (YE / SA / OM / XX). السعر واحد للجميع.</param>
         public Ticket RegisterEntry(string plateInput, string vehicleType, string country)
         {
+            return RegisterEntry(plateInput, vehicleType, country, null);
+        }
+
+        /// <param name="countryName">اسم البلد إذا اختير "أخرى" (مطلوب في هذه الحالة).</param>
+        public Ticket RegisterEntry(string plateInput, string vehicleType, string country, string countryName)
+        {
             country = PlateCountries.Normalize(country);
+            countryName = country == PlateCountries.Other && countryName != null ? countryName.Trim() : null;
+            if (country == PlateCountries.Other)
+            {
+                if (string.IsNullOrEmpty(countryName))
+                    throw new BusinessException("اكتب اسم بلد اللوحة في المربع بجانب \"أخرى\".");
+                if (countryName.Length > PlateCountries.MaxNameLength)
+                    throw new BusinessException("اسم البلد طويل، اكتبه في " + PlateCountries.MaxNameLength + " حرفًا أو أقل.");
+            }
             string plate = PlateHelper.Normalize(plateInput);
             if (!PlateHelper.IsValid(plate))
                 throw new BusinessException("اكتب رقم اللوحة بشكل صحيح.");
@@ -72,7 +86,7 @@ namespace ParkingSystem.Core.Services
             int id;
             try
             {
-                id = tickets.Insert(plate, vehicleType, country, DateTime.Now, Session.CurrentUser.Id, Session.ShiftId);
+                id = tickets.Insert(plate, vehicleType, country, countryName, DateTime.Now, Session.CurrentUser.Id, Session.ShiftId);
             }
             catch (SqlException ex)
             {

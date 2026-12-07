@@ -153,3 +153,10 @@ BEGIN
     CREATE UNIQUE INDEX UX_Tickets_OpenPlateCountry ON dbo.Tickets(PlateNumber, PlateCountry) WHERE ExitTime IS NULL;
 END
 GO
+
+/* ---------- 9) تحديث: اسم البلد عند اختيار "أخرى" (يكتبه الموظف) ---------- */
+IF COL_LENGTH(N'dbo.Tickets', N'PlateCountryName') IS NULL
+BEGIN
+    ALTER TABLE dbo.Tickets ADD PlateCountryName NVARCHAR(30) NULL;
+END
+GO
