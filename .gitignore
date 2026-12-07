@@ -486,3 +486,7 @@ $RECYCLE.BIN/
 # مفتاح التوقيع الخاص بالبائع: لا يُرفع أبدًا
 private.key
 naqra-private*.key
+
+# ملفات النشر وملف التثبيت الناتج
+publish/
+installer/Output/

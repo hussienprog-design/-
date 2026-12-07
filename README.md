@@ -168,6 +168,18 @@ ParkingSystem.sln
 
 ---
 
+## ملف التثبيت للعملاء (Setup)
+
+لبناء ملف تثبيت واحد `NaqraParking-Setup-1.0.0.exe` شغّل من مجلد المشروع:
+
+```
+powershell -ExecutionPolicy Bypass -File installer\build-setup.ps1
+```
+
+السكربت ينشر البرنامج مع .NET (العميل لا يحتاج تثبيت .NET)، ويتأكد أن `private.key` غير موجود، ويثبّت Inno Setup إن لم يكن مثبتاً، ثم يضع الملف في `installer\Output`.
+
+عند العميل: ثبّت **SQL Server Express** (اختر Basic) أولاً، ثم شغّل ملف التثبيت. صفحة "قاعدة البيانات" تكتشف SQL Server تلقائياً وتكتب `connection.txt`، ويُنشئ البرنامج قاعدة البيانات عند أول تشغيل.
+
 ## أكثر من جهاز (أكثر من بوابة)
 1. ثبّت **SQL Server Express** على جهاز واحد يكون هو السيرفر.
 2. في كل جهاز، عدّل ملف **`connection.txt`** الموجود بجانب البرنامج، واكتب فيه اسم السيرفر. فيه أمثلة جاهزة داخل الملف.
