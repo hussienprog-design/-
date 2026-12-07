@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    فحص شامل للنظام على SQL Server حقيقي (بدون واجهة).
+    ينشئ قاعدة بيانات تجريبية منفصلة (ParkingDB_SmokeTest)، يجرب كل العمليات، ثم يحذفها.
+    لا يلمس قاعدة البيانات الحقيقية ParkingDB أبدًا.
+    طريقة التشغيل مكتوبة في ملف README.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ParkingSystem.Core\ParkingSystem.Core.csproj" />
+  </ItemGroup>
+
+</Project>

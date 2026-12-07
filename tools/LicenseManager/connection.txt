@@ -1,0 +1,3 @@
+# قاعدة بيانات عملاء الاشتراكات (على جهاز البائع فقط)
+# تُنشأ تلقائيًا عند أول تشغيل
+Server=localhost;Database=NaqraLicenses;Trusted_Connection=True;TrustServerCertificate=True;Connect Timeout=60

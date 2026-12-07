@@ -1,0 +1,64 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ParkingSystem.App", "src\ParkingSystem.App\ParkingSystem.App.csproj", "{4B6E8F2A-1C3D-4E5F-8A9B-0C1D2E3F4A5B}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ParkingSystem.Core", "src\ParkingSystem.Core\ParkingSystem.Core.csproj", "{8C2CFEC7-E231-45D2-97F0-5185314EDC43}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ParkingSystem.Tests", "tests\ParkingSystem.Tests\ParkingSystem.Tests.csproj", "{88F6257B-FF55-47F9-A0A3-1C5C77DDA6DF}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "LicenseManager", "tools\LicenseManager\LicenseManager.csproj", "{F3D783CF-C3ED-46CD-AFD4-E7CEF79C2B0E}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SmokeTest", "tools\SmokeTest\SmokeTest.csproj", "{6A7B8C9D-0E1F-4A2B-9C3D-4E5F6A7B8C9D}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{76FC6C52-A56A-471B-A367-08D51354B595}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{3E3D7743-3A8B-49DF-850C-C76260287CB1}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tools", "tools", "{29CF9B59-B972-40D9-B571-F22079F7EC50}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "database", "database", "{5D1E2F3A-4B5C-4D6E-9F7A-8B9C0D1E2F3A}"
+	ProjectSection(SolutionItems) = preProject
+		database\ParkingDB.sql = database\ParkingDB.sql
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{4B6E8F2A-1C3D-4E5F-8A9B-0C1D2E3F4A5B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4B6E8F2A-1C3D-4E5F-8A9B-0C1D2E3F4A5B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4B6E8F2A-1C3D-4E5F-8A9B-0C1D2E3F4A5B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4B6E8F2A-1C3D-4E5F-8A9B-0C1D2E3F4A5B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8C2CFEC7-E231-45D2-97F0-5185314EDC43}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8C2CFEC7-E231-45D2-97F0-5185314EDC43}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8C2CFEC7-E231-45D2-97F0-5185314EDC43}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8C2CFEC7-E231-45D2-97F0-5185314EDC43}.Release|Any CPU.Build.0 = Release|Any CPU
+		{88F6257B-FF55-47F9-A0A3-1C5C77DDA6DF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{88F6257B-FF55-47F9-A0A3-1C5C77DDA6DF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{88F6257B-FF55-47F9-A0A3-1C5C77DDA6DF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{88F6257B-FF55-47F9-A0A3-1C5C77DDA6DF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F3D783CF-C3ED-46CD-AFD4-E7CEF79C2B0E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F3D783CF-C3ED-46CD-AFD4-E7CEF79C2B0E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F3D783CF-C3ED-46CD-AFD4-E7CEF79C2B0E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F3D783CF-C3ED-46CD-AFD4-E7CEF79C2B0E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6A7B8C9D-0E1F-4A2B-9C3D-4E5F6A7B8C9D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6A7B8C9D-0E1F-4A2B-9C3D-4E5F6A7B8C9D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6A7B8C9D-0E1F-4A2B-9C3D-4E5F6A7B8C9D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6A7B8C9D-0E1F-4A2B-9C3D-4E5F6A7B8C9D}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{4B6E8F2A-1C3D-4E5F-8A9B-0C1D2E3F4A5B} = {76FC6C52-A56A-471B-A367-08D51354B595}
+		{8C2CFEC7-E231-45D2-97F0-5185314EDC43} = {76FC6C52-A56A-471B-A367-08D51354B595}
+		{88F6257B-FF55-47F9-A0A3-1C5C77DDA6DF} = {3E3D7743-3A8B-49DF-850C-C76260287CB1}
+		{F3D783CF-C3ED-46CD-AFD4-E7CEF79C2B0E} = {29CF9B59-B972-40D9-B571-F22079F7EC50}
+		{6A7B8C9D-0E1F-4A2B-9C3D-4E5F6A7B8C9D} = {29CF9B59-B972-40D9-B571-F22079F7EC50}
+	EndGlobalSection
+EndGlobal

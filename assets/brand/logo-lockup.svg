@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <rect width="1600" height="1000" fill="#FFFFFF"/>
+  <g transform="translate(544 90) scale(1.0)"><defs><clipPath id="c"><rect width="512" height="512" rx="116"/></clipPath></defs>
+  <g clip-path="url(#c)">
+    <rect width="512" height="512" fill="#0F5C43"/>
+    <path fill="#FFFFFF" fill-rule="evenodd"
+      d="M136 84 H292 A106 106 0 0 1 292 296 H216 V400 A14 14 0 0 1 202 414 H150 A14 14 0 0 1 136 400 Z
+         M216 154 V226 H286 A36 36 0 0 0 286 154 Z"/>
+    <!-- مؤشر النقرة -->
+    <g stroke="#E8A33D" stroke-width="16" stroke-linecap="round">
+      <line x1="300" y1="318" x2="282" y2="300"/>
+      <line x1="330" y1="304" x2="330" y2="278"/>
+      <line x1="286" y1="348" x2="260" y2="348"/>
+    </g>
+    <path d="M318 330 L318 466 L350 436 L374 486 L402 474 L378 424 L420 424 Z"
+          fill="#E8A33D" stroke="#0B4633" stroke-width="8" stroke-linejoin="round"/>
+  </g>
+</g>
+  <text x="800" y="760" text-anchor="middle" font-family="Noto Kufi Arabic" font-weight="700" font-size="110" fill="#0F5C43">نظام مواقف لشركة نقرة</text>
+  <text x="800" y="870" text-anchor="middle" font-family="Noto Sans" font-weight="700" font-size="44" letter-spacing="18" fill="#E8A33D">NAQRA PARKING</text>
+</svg>
