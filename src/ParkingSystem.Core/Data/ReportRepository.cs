@@ -45,11 +45,19 @@ namespace ParkingSystem.Core.Data
                 (SELECT ISNULL(SUM(Amount), 0) FROM dbo.Tickets
                    WHERE ExitTime >= @from AND ExitTime < @to AND PaymentMethod = N'Card')
                 + (SELECT ISNULL(SUM(Amount), 0) FROM dbo.Subscriptions
-                   WHERE CreatedAt >= @from AND CreatedAt < @to AND PaymentMethod = N'Card') AS CardIncome";
+                   WHERE CreatedAt >= @from AND CreatedAt < @to AND PaymentMethod = N'Card') AS CardIncome,
+                (SELECT COUNT(*) FROM dbo.Tickets
+                   WHERE ExitTime >= @from AND ExitTime < @to AND PaymentMethod <> N'Cancelled'
+                     AND PlateCountry <> N'YE') AS ForeignCount,
+                (SELECT ISNULL(SUM(Amount), 0) FROM dbo.Tickets
+                   WHERE ExitTime >= @from AND ExitTime < @to AND PaymentMethod IN (N'Cash', N'Card')
+                     AND PlateCountry <> N'YE') AS ForeignIncome";
 
         public const string MovementsSql =
             @"SELECT t.ExitTime AS MoveTime, N'إيراد' AS Kind,
-                     N'تذكرة #' + CAST(t.Id AS NVARCHAR(10)) + N' - ' + t.PlateNumber AS Description,
+                     N'تذكرة #' + CAST(t.Id AS NVARCHAR(10)) + N' - ' + t.PlateNumber
+                     + CASE t.PlateCountry WHEN N'SA' THEN N' (سعودية)' WHEN N'OM' THEN N' (عمانية)'
+                                           WHEN N'XX' THEN N' (أخرى)' ELSE N'' END AS Description,
                      t.PaymentMethod, t.Amount AS Amount, u.FullName AS UserName
               FROM dbo.Tickets t
               LEFT JOIN dbo.Users u ON u.Id = t.ExitUserId
@@ -97,7 +105,9 @@ namespace ParkingSystem.Core.Data
                 SubscriptionsIncome = Db.GetDecimal(r, "SubscriptionsIncome"),
                 Expenses = Db.GetDecimal(r, "Expenses"),
                 CashIncome = Db.GetDecimal(r, "CashIncome"),
-                CardIncome = Db.GetDecimal(r, "CardIncome")
+                CardIncome = Db.GetDecimal(r, "CardIncome"),
+                ForeignCount = Db.GetInt(r, "ForeignCount"),
+                ForeignIncome = Db.GetDecimal(r, "ForeignIncome")
             }, Db.P("@from", from), Db.P("@to", to));
 
             summary.From = from;

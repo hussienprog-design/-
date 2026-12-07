@@ -180,7 +180,8 @@ namespace ParkingSystem.App.Forms
                 lblExpenses.Text = Fmt.Money(sum.Expenses);
                 lblNet.Text = Fmt.Money(sum.Net);
                 lblCount.Text = sum.TicketsCount.ToString();
-                lblCashCard.Text = "نقدي: " + Fmt.Money(sum.CashIncome) + "     بطاقة: " + Fmt.Money(sum.CardIncome);
+                lblCashCard.Text = "نقدي: " + Fmt.Money(sum.CashIncome) + "     بطاقة: " + Fmt.Money(sum.CardIncome)
+                                  + "     غير يمنية: " + sum.ForeignCount + " (" + Fmt.Money(sum.ForeignIncome) + ")";
 
                 movements = accounting.GetMovements(from, to);
                 gridMoves.Rows.Clear();

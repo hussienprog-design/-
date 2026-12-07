@@ -126,6 +126,18 @@ namespace ParkingSystem.Tests
         }
 
         [Fact]
+        public void PlateCountry_DisplayAndNormalize()
+        {
+            Assert.Equal("123 ABC", PlateCountries.Display("123 ABC", PlateCountries.Yemen));
+            Assert.Equal("ABC 1234 (سعودية)", PlateCountries.Display("ABC 1234", PlateCountries.Saudi));
+            Assert.Equal("ABC 1234 (عمانية)", PlateCountries.Display("ABC 1234", PlateCountries.Oman));
+            Assert.Equal(PlateCountries.Yemen, PlateCountries.Normalize(null));
+            Assert.Equal(PlateCountries.Yemen, PlateCountries.Normalize("??"));
+            Assert.False(PlateCountries.IsForeign(PlateCountries.Yemen));
+            Assert.True(PlateCountries.IsForeign(PlateCountries.Other));
+        }
+
+        [Fact]
         public void TicketCode_RoundTrips()
         {
             int id;
@@ -162,7 +174,7 @@ namespace ParkingSystem.Tests
         {
             List<string> batches = DatabaseInitializer.SplitBatches(DatabaseInitializer.ReadEmbeddedScript());
 
-            Assert.Equal(7, batches.Count);
+            Assert.Equal(9, batches.Count);
             foreach (string b in batches) Assert.DoesNotContain("\nGO", b);
         }
     }

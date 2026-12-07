@@ -39,9 +39,17 @@ namespace ParkingSystem.Core.Services
             return tickets.GetInside();
         }
 
-        /// <summary>تسجيل دخول مركبة. يرجع التذكرة الجديدة لطباعتها.</summary>
+        /// <summary>تسجيل دخول مركبة بلوحة يمنية.</summary>
         public Ticket RegisterEntry(string plateInput, string vehicleType)
         {
+            return RegisterEntry(plateInput, vehicleType, PlateCountries.Yemen);
+        }
+
+        /// <summary>تسجيل دخول مركبة. يرجع التذكرة الجديدة لطباعتها.</summary>
+        /// <param name="country">بلد اللوحة (YE / SA / OM / XX). السعر واحد للجميع.</param>
+        public Ticket RegisterEntry(string plateInput, string vehicleType, string country)
+        {
+            country = PlateCountries.Normalize(country);
             string plate = PlateHelper.Normalize(plateInput);
             if (!PlateHelper.IsValid(plate))
                 throw new BusinessException("اكتب رقم اللوحة بشكل صحيح.");
@@ -49,9 +57,11 @@ namespace ParkingSystem.Core.Services
             if (string.IsNullOrWhiteSpace(vehicleType))
                 vehicleType = VehicleTypes.All[0];
 
-            Ticket existing = tickets.GetOpenByPlate(plate);
-            if (existing != null)
-                throw new BusinessException("هذه المركبة مسجلة داخل الموقف بالفعل (تذكرة #" + existing.Id + ").");
+            foreach (Ticket existing in tickets.GetOpenByPlate(plate))
+            {
+                if (existing.PlateCountry == country)
+                    throw new BusinessException("هذه المركبة مسجلة داخل الموقف بالفعل (تذكرة #" + existing.Id + ").");
+            }
 
             // مستأجر الموقف له مكان محجوز، فيدخل حتى لو كان الموقف ممتلئًا
             Subscription sub = subscriptions.GetActive(plate, DateTime.Today);
@@ -62,7 +72,7 @@ namespace ParkingSystem.Core.Services
             int id;
             try
             {
-                id = tickets.Insert(plate, vehicleType, DateTime.Now, Session.CurrentUser.Id, Session.ShiftId);
+                id = tickets.Insert(plate, vehicleType, country, DateTime.Now, Session.CurrentUser.Id, Session.ShiftId);
             }
             catch (SqlException ex)
             {
@@ -81,6 +91,15 @@ namespace ParkingSystem.Core.Services
         /// </summary>
         public Ticket FindVehicleInside(string input)
         {
+            return FindVehicleInside(input, null);
+        }
+
+        /// <param name="country">
+        /// بلد اللوحة المختار في الشاشة. يُستخدم فقط إذا كان داخل الموقف أكثر من مركبة
+        /// بنفس الرقم من بلدان مختلفة؛ وإذا كانت مركبة واحدة تخرج مهما كان البلد المختار.
+        /// </param>
+        public Ticket FindVehicleInside(string input, string country)
+        {
             if (string.IsNullOrWhiteSpace(input))
                 throw new BusinessException("اكتب رقم اللوحة أو امسح رمز التذكرة.");
 
@@ -94,10 +113,20 @@ namespace ParkingSystem.Core.Services
                 return ticket;
             }
 
-            ticket = tickets.GetOpenByPlate(PlateHelper.Normalize(input));
-            if (ticket == null)
+            List<Ticket> found = tickets.GetOpenByPlate(PlateHelper.Normalize(input));
+            if (found.Count == 0)
                 throw new BusinessException("لا توجد مركبة بهذه اللوحة داخل الموقف.");
-            return ticket;
+            if (found.Count == 1)
+                return found[0];
+
+            // نفس الرقم من أكثر من بلد: نأخذ البلد المختار
+            if (country != null)
+            {
+                string code = PlateCountries.Normalize(country);
+                foreach (Ticket t in found)
+                    if (t.PlateCountry == code) return t;
+            }
+            throw new BusinessException("يوجد أكثر من مركبة بهذا الرقم من بلدان مختلفة. اختر بلد اللوحة ثم أعد المحاولة، أو امسح رمز التذكرة.");
         }
 
         /// <summary>هل للوحة اشتراك ساري في هذا اليوم؟</summary>

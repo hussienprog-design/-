@@ -45,6 +45,8 @@ namespace ParkingSystem.Core.Services
             lines.Add(Line(ReceiptLineKind.Title, "تذكرة دخول"));
             lines.Add(Line(ReceiptLineKind.Big, "#" + t.Id));
             lines.Add(Line(ReceiptLineKind.BoxedBig, t.PlateNumber));
+            if (PlateCountries.IsForeign(t.PlateCountry))
+                lines.Add(KV("بلد اللوحة", PlateCountries.ToArabic(t.PlateCountry)));
             lines.Add(KV("التاريخ", Fmt.Date(t.EntryTime)));
             lines.Add(KV("وقت الدخول", Fmt.Time(t.EntryTime)));
             lines.Add(KV("نوع المركبة", t.VehicleType));
@@ -66,7 +68,7 @@ namespace ParkingSystem.Core.Services
             var lines = Header(s);
             lines.Add(Line(ReceiptLineKind.Title, "إيصال خروج"));
             lines.Add(KV("رقم الفاتورة", "INV-" + t.Id.ToString("000000")));
-            lines.Add(KV("اللوحة", t.PlateNumber));
+            lines.Add(KV("اللوحة", t.PlateDisplay));
             lines.Add(KV("الدخول", Fmt.DateTimeText(t.EntryTime)));
             lines.Add(KV("الخروج", Fmt.DateTimeText(fee.ExitTime)));
             lines.Add(KV("المدة", fee.DurationText));

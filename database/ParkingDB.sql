@@ -135,3 +135,21 @@ BEGIN
         Notes            NVARCHAR(200) NULL;
 END
 GO
+
+/* ---------- 8) تحديث: بلد اللوحة (YE يمنية / SA سعودية / OM عمانية / XX أخرى) ---------- */
+IF COL_LENGTH(N'dbo.Tickets', N'PlateCountry') IS NULL
+BEGIN
+    ALTER TABLE dbo.Tickets ADD
+        PlateCountry NVARCHAR(5) NOT NULL CONSTRAINT DF_Tickets_PlateCountry DEFAULT N'YE';
+END
+GO
+
+/* نفس الرقم من بلدين مختلفين = مركبتان مختلفتان، فالفهرس الفريد على (اللوحة + البلد) */
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_Tickets_OpenPlateCountry' AND object_id = OBJECT_ID(N'dbo.Tickets'))
+BEGIN
+    IF EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_Tickets_OpenPlate' AND object_id = OBJECT_ID(N'dbo.Tickets'))
+        DROP INDEX UX_Tickets_OpenPlate ON dbo.Tickets;
+
+    CREATE UNIQUE INDEX UX_Tickets_OpenPlateCountry ON dbo.Tickets(PlateNumber, PlateCountry) WHERE ExitTime IS NULL;
+END
+GO

@@ -79,6 +79,46 @@ namespace ParkingSystem.Core.Models
         public static readonly string[] All = { "سيارة صغيرة", "دفع رباعي", "دراجة نارية", "حافلة صغيرة" };
     }
 
+    /// <summary>
+    /// بلد اللوحة. السعر واحد (بالريال اليمني) لكل البلدان،
+    /// والبلد للتمييز في التذكرة والتقارير فقط.
+    /// </summary>
+    public static class PlateCountries
+    {
+        public const string Yemen = "YE";
+        public const string Saudi = "SA";
+        public const string Oman = "OM";
+        public const string Other = "XX";
+
+        public static readonly string[] All = { Yemen, Saudi, Oman, Other };
+
+        public static string ToArabic(string code)
+        {
+            switch (code)
+            {
+                case Saudi: return "سعودية";
+                case Oman: return "عمانية";
+                case Other: return "أخرى";
+                default: return "يمنية";
+            }
+        }
+
+        /// <summary>يحوّل أي قيمة غير معروفة (أو فارغة) إلى يمنية.</summary>
+        public static string Normalize(string code)
+        {
+            foreach (string c in All) if (c == code) return c;
+            return Yemen;
+        }
+
+        public static bool IsForeign(string code) { return Normalize(code) != Yemen; }
+
+        /// <summary>اللوحة كما تُطبع: اليمنية بدون إضافة، والأجنبية مع بلدها، مثل: ABC 1234 (سعودية)</summary>
+        public static string Display(string plate, string code)
+        {
+            return IsForeign(code) ? plate + " (" + ToArabic(code) + ")" : plate;
+        }
+    }
+
     public class User
     {
         public int Id { get; set; }
@@ -110,6 +150,7 @@ namespace ParkingSystem.Core.Models
         public int Id { get; set; }
         public string PlateNumber { get; set; }
         public string VehicleType { get; set; }
+        public string PlateCountry { get; set; }
         public DateTime EntryTime { get; set; }
         public DateTime? ExitTime { get; set; }
         public decimal? Amount { get; set; }
@@ -121,6 +162,9 @@ namespace ParkingSystem.Core.Models
         public string ExitUserName { get; set; }
 
         public bool IsInside { get { return ExitTime == null; } }
+
+        /// <summary>اللوحة مع بلدها إذا لم تكن يمنية.</summary>
+        public string PlateDisplay { get { return PlateCountries.Display(PlateNumber, PlateCountry); } }
 
         /// <summary>الرمز المطبوع في QR على تذكرة الدخول، مثل T000962</summary>
         public string Code { get { return TicketCode.Format(Id); } }
@@ -184,6 +228,8 @@ namespace ParkingSystem.Core.Models
         public decimal Expenses { get; set; }
         public decimal CashIncome { get; set; }
         public decimal CardIncome { get; set; }
+        public int ForeignCount { get; set; }        // تذاكر لوحات غير يمنية
+        public decimal ForeignIncome { get; set; }   // إيرادها
 
         public decimal TotalIncome { get { return TicketsIncome + SubscriptionsIncome; } }
         public decimal Net { get { return TotalIncome - Expenses; } }

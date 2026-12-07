@@ -157,6 +157,34 @@ namespace SmokeTest
                 Expect(closed.PaymentMethod == PaymentMethods.Subscription, "طريقة الدفع: " + closed.PaymentMethod);
             });
 
+            // ---------------- 6ب) اللوحات غير اليمنية ----------------
+            Check("لوحة سعودية ولوحة يمنية بنفس الرقم", () =>
+            {
+                Ticket sa = parking.RegisterEntry("abc 1234", VehicleTypes.All[0], PlateCountries.Saudi);
+                Expect(sa.PlateCountry == PlateCountries.Saudi, "البلد: " + sa.PlateCountry);
+                Expect(sa.PlateDisplay == "ABC 1234 (سعودية)", "العرض: " + sa.PlateDisplay);
+
+                Ticket ye = parking.RegisterEntry("ABC1234", VehicleTypes.All[0]);
+                Expect(ye.PlateCountry == PlateCountries.Yemen && ye.PlateDisplay == "ABC 1234", "اليمنية: " + ye.PlateDisplay);
+
+                // نفس اللوحة ونفس البلد = مكررة
+                ExpectThrows(() => parking.RegisterEntry("ABC 1234", VehicleTypes.All[0], PlateCountries.Saudi));
+
+                // رقمان متطابقان من بلدين: لازم يُحدَّد البلد
+                ExpectThrows(() => parking.FindVehicleInside("ABC 1234"));
+                Expect(parking.FindVehicleInside("ABC 1234", PlateCountries.Saudi).Id == sa.Id, "لم يجد السعودية");
+                Expect(parking.FindVehicleInside("ABC 1234", PlateCountries.Yemen).Id == ye.Id, "لم يجد اليمنية");
+                ExpectThrows(() => parking.FindVehicleInside("ABC 1234", PlateCountries.Oman));
+
+                parking.CancelTicket(ye);
+                // بقيت مركبة واحدة بهذا الرقم: تخرج حتى لو كان البلد المختار يمنية
+                Expect(parking.FindVehicleInside("ABC 1234", PlateCountries.Yemen).Id == sa.Id, "لم يجد الوحيدة");
+
+                List<Ticket> inside = parking.GetVehiclesInside();
+                Expect(inside.Exists(x => x.Id == sa.Id && x.PlateCountry == PlateCountries.Saudi), "البلد لم يُحفظ");
+                parking.CancelTicket(sa);
+            });
+
             // ---------------- 7) الإلغاء والسعة ----------------
             Check("إلغاء تذكرة بالخطأ (مدير)", () =>
             {
@@ -197,6 +225,8 @@ namespace SmokeTest
                 Expect(p.TicketsIncome == 70m && p.SubscriptionsIncome == 250m && p.Expenses == 25m && p.Net == 295m,
                        "تذاكر " + p.TicketsIncome + " اشتراكات " + p.SubscriptionsIncome + " مصروفات " + p.Expenses);
                 Expect(p.CashIncome == 265m && p.CardIncome == 55m, "نقدي/بطاقة غير صحيح");
+                // تذكرتا اللوحات الأجنبية أُلغيتا، فلا تُحسبان
+                Expect(p.ForeignCount == 0 && p.ForeignIncome == 0m, "غير يمنية: " + p.ForeignCount);
             });
             Check("حركة الصندوق = 4 حركات", () =>
             {

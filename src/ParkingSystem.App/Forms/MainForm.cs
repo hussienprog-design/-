@@ -27,6 +27,8 @@ namespace ParkingSystem.App.Forms
         private TextBox txtPlate;
         private readonly List<RoundButton> typeButtons = new List<RoundButton>();
         private string selectedVehicleType = VehicleTypes.All[0];
+        private string selectedCountry = PlateCountries.Yemen;
+        private readonly List<RoundButton> countryButtons = new List<RoundButton>();
         private DataGridView gridInside;
 
         // إيصال الخروج
@@ -209,7 +211,7 @@ namespace ParkingSystem.App.Forms
 
             // ---------- العمود الأيمن ----------
             var right = Ui.Table(1, 3);
-            right.RowStyles.Add(new RowStyle(SizeType.Absolute, 196));
+            right.RowStyles.Add(new RowStyle(SizeType.Absolute, 244));
             right.RowStyles.Add(new RowStyle(SizeType.Absolute, 140));
             right.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
@@ -238,9 +240,10 @@ namespace ParkingSystem.App.Forms
         private Control BuildPlateCard()
         {
             var card = new CardPanel { Dock = DockStyle.Fill, Padding = new Padding(22, 12, 22, 8) };
-            var t = Ui.Table(1, 3);
+            var t = Ui.Table(1, 4);
             t.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             t.RowStyles.Add(new RowStyle(SizeType.Absolute, 78));
+            t.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
             t.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
             t.Controls.Add(Ui.Label("اكتب رقم اللوحة أو امسح رمز التذكرة", 13, true), 0, 0);
@@ -298,6 +301,27 @@ namespace ParkingSystem.App.Forms
             SelectVehicleType(VehicleTypes.All[0]);
             t.Controls.Add(types, 0, 2);
 
+            // بلد اللوحة: يمنية مختارة دائمًا، والموظف يغيّرها فقط للوحات الأجنبية
+            var countries = Ui.Row();
+            countries.Controls.Add(Ui.Label("بلد اللوحة:", 12, false, Theme.Muted));
+            countries.WrapContents = false;
+            foreach (string code in PlateCountries.All)
+            {
+                RoundButton chip = Ui.Button(PlateCountries.ToArabic(code), Theme.Chip, Theme.Ink, 11);
+                chip.Radius = 100;
+                chip.Height = 40;
+                chip.Width += 12;
+                chip.Margin = new Padding(5, 2, 5, 2);
+                chip.TabStop = false;
+                chip.Tag = code;
+                string value = code;
+                chip.Click += (s, e) => SelectCountry(value);
+                countryButtons.Add(chip);
+                countries.Controls.Add(chip);
+            }
+            SelectCountry(PlateCountries.Yemen);
+            t.Controls.Add(countries, 0, 3);
+
             card.Controls.Add(t);
             return card;
         }
@@ -308,6 +332,19 @@ namespace ParkingSystem.App.Forms
             foreach (RoundButton chip in typeButtons)
             {
                 bool selected = chip.Text == type;
+                chip.BackColor = selected ? Theme.Brand : Theme.Chip;
+                chip.ForeColor = selected ? Color.White : Theme.Ink;
+                chip.Invalidate();
+            }
+            if (txtPlate != null) txtPlate.Focus();
+        }
+
+        private void SelectCountry(string code)
+        {
+            selectedCountry = PlateCountries.Normalize(code);
+            foreach (RoundButton chip in countryButtons)
+            {
+                bool selected = (string)chip.Tag == selectedCountry;
                 chip.BackColor = selected ? Theme.Brand : Theme.Chip;
                 chip.ForeColor = selected ? Color.White : Theme.Ink;
                 chip.Invalidate();
@@ -366,6 +403,7 @@ namespace ParkingSystem.App.Forms
             gridInside = Ui.Grid();
             gridInside.Columns.Add(Ui.Column("Id", "التذكرة", 60));
             gridInside.Columns.Add(Ui.Column("Plate", "اللوحة", 110));
+            gridInside.Columns.Add(Ui.Column("Country", "البلد", 70));
             gridInside.Columns.Add(Ui.Column("Type", "النوع", 90));
             gridInside.Columns.Add(Ui.Column("Entry", "وقت الدخول", 90));
             gridInside.Columns.Add(Ui.Column("Duration", "المدة", 110));
@@ -578,15 +616,16 @@ namespace ParkingSystem.App.Forms
         private void RegisterEntry()
         {
             Ticket ticket = null;
-            bool ok = Ui.Run(this, () => { ticket = parking.RegisterEntry(txtPlate.Text, SelectedVehicleType()); });
+            bool ok = Ui.Run(this, () => { ticket = parking.RegisterEntry(txtPlate.Text, SelectedVehicleType(), selectedCountry); });
             if (!ok) { txtPlate.SelectAll(); txtPlate.Focus(); return; }
 
-            SetStatus("تم تسجيل دخول " + ticket.PlateNumber + " - تذكرة #" + ticket.Id, true);
+            SetStatus("تم تسجيل دخول " + ticket.PlateDisplay + " - تذكرة #" + ticket.Id, true);
             if (Session.Settings.AutoPrintEntry)
                 PrintSafely(ReceiptBuilder.EntryTicket(ticket, Session.Settings), "تذكرة دخول " + ticket.Id);
 
             txtPlate.Clear();
             SelectVehicleType(VehicleTypes.All[0]);
+            SelectCountry(PlateCountries.Yemen);
             RefreshAll();
             txtPlate.Focus();
         }
@@ -594,7 +633,7 @@ namespace ParkingSystem.App.Forms
         private void LookupExit(string input)
         {
             Ticket ticket = null;
-            if (!Ui.Run(this, () => { ticket = parking.FindVehicleInside(input); })) { txtPlate.Focus(); return; }
+            if (!Ui.Run(this, () => { ticket = parking.FindVehicleInside(input, selectedCountry); })) { txtPlate.Focus(); return; }
 
             pendingTicket = ticket;
             chkLost.Checked = false; // يعيد الحساب تلقائيًا
@@ -605,6 +644,7 @@ namespace ParkingSystem.App.Forms
             receiptContent.Visible = true;
             txtPlate.Text = ticket.PlateNumber;
             txtPlate.SelectAll();
+            SelectCountry(ticket.PlateCountry);
 
             if (pendingFee.Total > 0)
             {
@@ -623,7 +663,7 @@ namespace ParkingSystem.App.Forms
             if (!Ui.Run(this, () => { fee = parking.CalculateFee(pendingTicket, DateTime.Now, chkLost.Checked); })) return;
             pendingFee = fee;
 
-            lblPlate.Text = pendingTicket.PlateNumber;
+            lblPlate.Text = pendingTicket.PlateDisplay;
             lblEntry.Text = Fmt.DateTimeText(pendingTicket.EntryTime);
             lblExit.Text = Fmt.DateTimeText(fee.ExitTime);
             lblDuration.Text = fee.DurationText;
@@ -673,7 +713,7 @@ namespace ParkingSystem.App.Forms
             bool lost = chkLost.Checked;
             if (!Ui.Run(this, () => { closed = parking.CompleteExit(ticket, fee, paymentMethod, lost); })) return;
 
-            string status = "تم خروج " + closed.PlateNumber + " - " + Fmt.Money(fee.Total) + " (" + PaymentMethods.ToArabic(closed.PaymentMethod) + ")";
+            string status = "تم خروج " + closed.PlateDisplay + " - " + Fmt.Money(fee.Total) + " (" + PaymentMethods.ToArabic(closed.PaymentMethod) + ")";
             if (cashPaid.HasValue && cashPaid.Value > fee.Total)
                 status += "  ·  الباقي للعميل: " + Fmt.Money(cashPaid.Value - fee.Total);
             SetStatus(status, true);
@@ -727,6 +767,7 @@ namespace ParkingSystem.App.Forms
         {
             pendingTicket = null;
             pendingFee = null;
+            SelectCountry(PlateCountries.Yemen);   // نرجع للافتراضي بعد كل خروج
             receiptContent.Visible = false;
             receiptPlaceholder.Visible = true;
             txtPlate.Focus();
@@ -862,7 +903,8 @@ namespace ParkingSystem.App.Forms
             foreach (Ticket t in tickets)
             {
                 FeeResult estimate = PricingCalculator.Calculate(t.EntryTime, now, rules, false, false);
-                int index = gridInside.Rows.Add(t.Id, t.PlateNumber, t.VehicleType, Fmt.Time(t.EntryTime),
+                int index = gridInside.Rows.Add(t.Id, t.PlateNumber,
+                                                PlateCountries.ToArabic(t.PlateCountry), t.VehicleType, Fmt.Time(t.EntryTime),
                                                 estimate.DurationText, Fmt.Number(estimate.Total));
                 if (selectedId.HasValue && selectedId.Value == t.Id)
                     gridInside.CurrentCell = gridInside.Rows[index].Cells[0];
