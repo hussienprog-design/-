@@ -57,7 +57,7 @@ namespace LicenseManager
         /// <summary>أربعة عملاء بحالات مختلفة: ساري، ينتهي قريبًا، منتهي، لم يُفعَّل.</summary>
         private static Customer Seed()
         {
-            var university = NewCustomer("مواقف جامعة العلوم", "777123456", "صنعاء", "8CAC-5644-4627-FEAA", 200m);
+            var university = NewCustomer("مواقف جامعة العلوم", "777123456", "صنعاء", "5E7D-20C1-B9A4-6F38", 200m);
             var hospital = NewCustomer("مواقف مستشفى الأمل", "733222111", "عدن", "3F2A-91BC-0D44-7E10", 150m);
             var port = NewCustomer("مواقف الميناء", "711555444", "الحديدة", "A1B2-C3D4-E5F6-0718", 150m);
             NewCustomer("مواقف مول المدينة", "770999888", "تعز", "9D8C-7B6A-5F4E-3D2C", 250m);
