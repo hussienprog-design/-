@@ -14,7 +14,7 @@ namespace LicenseManager
     internal static class Program
     {
         [STAThread]
-        private static void Main()
+        private static void Main(string[] args)
         {
 #if NET5_0_OR_GREATER
             Application.SetHighDpiMode(HighDpiMode.SystemAware);
@@ -23,6 +23,13 @@ namespace LicenseManager
             Application.SetCompatibleTextRenderingDefault(false);
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
             Application.ThreadException += (s, e) => Ui.Error(null, "حدث خطأ غير متوقع:\n" + e.Exception.Message);
+
+            // وضع التصوير للتوثيق: قاعدة تجريبية منفصلة، ثم يخرج
+            if (args.Length > 0 && args[0] == "--screenshots")
+            {
+                ScreenshotMode.Run(ReadConnectionString());
+                return;
+            }
 
             try
             {
